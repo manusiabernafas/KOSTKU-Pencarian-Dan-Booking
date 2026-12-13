@@ -13,3 +13,7 @@ https://docs.google.com/document/d/1ncNCic-cenRlB8cTSvwdLxlyOnpk_Kdz/edit?usp=sh
 
 link ui figma
 https://www.figma.com/design/BiRO5iZuLiAfjAaT5sR1CK/Untitled?node-id=0-1&t=g7JMPYvv42JIoZgU-1
+
+## Contributors
+- [elsadwilistari-hue](https://github.com/elsadwilistari-hue)
+
