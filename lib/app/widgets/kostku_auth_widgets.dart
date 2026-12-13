@@ -224,7 +224,7 @@ void showKostkuSuccessSnackbar({
   Get.snackbar(
     title,
     message,
-    snackPosition: SnackPosition.TOP,
+    snackPosition: SnackPosition.BOTTOM,
     backgroundColor: KostkuColors.espressoBrown,
     colorText: Colors.white,
     icon: const Icon(
