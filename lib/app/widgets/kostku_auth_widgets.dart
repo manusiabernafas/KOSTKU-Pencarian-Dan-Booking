@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import '../theme/kostku_theme.dart';
 
 /// Card putih gading berbingkai halus khas Kostku (radius 24).
@@ -212,4 +213,26 @@ class KostkuErrorBanner extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Helper snackbar GetX bergaya Kostku untuk notifikasi keberhasilan.
+void showKostkuSuccessSnackbar({
+  required String title,
+  required String message,
+}) {
+  if (Get.key.currentContext == null) return;
+  Get.snackbar(
+    title,
+    message,
+    snackPosition: SnackPosition.TOP,
+    backgroundColor: KostkuColors.espressoBrown,
+    colorText: Colors.white,
+    icon: const Icon(
+      Icons.check_circle_rounded,
+      color: Color(0xFF9BE7A8),
+    ),
+    margin: const EdgeInsets.all(16),
+    borderRadius: 16,
+    duration: const Duration(seconds: 3),
+  );
 }

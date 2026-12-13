@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../routes/app_routes.dart';
+import '../widgets/kostku_auth_widgets.dart';
 import 'auth_controller.dart';
 
 /// Controller form LoginView.
@@ -54,6 +55,10 @@ class LoginController extends GetxController {
 
     if (success) {
       Get.offAllNamed(AppRoutes.home);
+      showKostkuSuccessSnackbar(
+        title: 'Login Berhasil',
+        message: 'Selamat datang kembali di Kostku!',
+      );
     }
   }
 

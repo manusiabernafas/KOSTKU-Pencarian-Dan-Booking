@@ -328,7 +328,11 @@ void main() {
 
       await tester.ensureVisible(find.text('Daftar Sekarang'));
       await tester.tap(find.text('Daftar Sekarang'));
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(find.text('Pendaftaran Berhasil'), findsOneWidget);
+      await tester.pumpAndSettle(const Duration(seconds: 4));
 
       expect(find.text('Selamat Datang'), findsOneWidget);
       expect(find.text('Nadia Kusuma'), findsOneWidget);
@@ -337,6 +341,44 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Masuk ke Kostku'), findsOneWidget);
+    });
+
+    testWidgets('Login berhasil menampilkan notifikasi dan masuk ke HomeView',
+        (tester) async {
+      final client = MockClient((_) async {
+        return http.Response(jsonEncode({'token': 'login-token'}), 200);
+      });
+      Get.put<AuthController>(
+        AuthController(authService: AuthService(client: client)),
+        permanent: true,
+      );
+
+      await tester.pumpWidget(
+        GetMaterialApp(
+          theme: KostkuTheme.lightTheme,
+          initialRoute: AppRoutes.login,
+          getPages: buildTestPages(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.enterText(
+        find.byType(TextFormField).at(0),
+        'eve.holt@reqres.in',
+      );
+      await tester.enterText(
+        find.byType(TextFormField).at(1),
+        'cityslicka',
+      );
+      await tester.tap(find.text('Masuk Sekarang'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(find.text('Login Berhasil'), findsOneWidget);
+      expect(find.text('Selamat datang kembali di Kostku!'), findsOneWidget);
+
+      await tester.pumpAndSettle(const Duration(seconds: 4));
+      expect(find.text('Selamat Datang'), findsOneWidget);
     });
   });
 }

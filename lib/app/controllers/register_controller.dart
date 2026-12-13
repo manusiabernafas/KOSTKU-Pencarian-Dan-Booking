@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../routes/app_routes.dart';
+import '../widgets/kostku_auth_widgets.dart';
 import 'auth_controller.dart';
 
 /// Controller form RegisterView.
@@ -96,6 +97,10 @@ class RegisterController extends GetxController {
 
     if (success) {
       Get.offAllNamed(AppRoutes.home);
+      showKostkuSuccessSnackbar(
+        title: 'Pendaftaran Berhasil',
+        message: 'Akun Kostku Anda berhasil dibuat.',
+      );
     }
   }
 
