@@ -1,0 +1,342 @@
+import 'dart:convert';
+import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:get/get.dart';
+import 'package:get_nav_app/app/bindings/auth_binding.dart';
+import 'package:get_nav_app/app/controllers/auth_controller.dart';
+import 'package:get_nav_app/app/controllers/settings_controller.dart';
+import 'package:get_nav_app/app/controllers/splash_controller.dart';
+import 'package:get_nav_app/app/middlewares/auth_middleware.dart';
+import 'package:get_nav_app/app/routes/app_pages.dart';
+import 'package:get_nav_app/app/routes/app_routes.dart';
+import 'package:get_nav_app/app/services/auth_service.dart';
+import 'package:get_nav_app/app/theme/kostku_theme.dart';
+import 'package:get_nav_app/app/views/home_view.dart';
+import 'package:get_nav_app/app/views/login_view.dart';
+import 'package:get_nav_app/app/views/register_view.dart';
+import 'package:get_nav_app/app/views/splash_view.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUp(() {
+    Get.testMode = true;
+    Get.reset();
+    FlutterSecureStorage.setMockInitialValues({});
+  });
+
+  tearDown(() {
+    Get.reset();
+  });
+
+  group('AuthService', () {
+    test('login mengembalikan token ketika API mengembalikan 200', () async {
+      final client = MockClient((request) async {
+        expect(request.url.toString(), '${AuthService.baseUrl}/login');
+        expect(request.method, 'POST');
+        return http.Response(
+          jsonEncode({'token': 'QpwL5tke4Pnpja7X4'}),
+          200,
+        );
+      });
+
+      final service = AuthService(client: client);
+      final result = await service.login(
+        email: 'eve.holt@reqres.in',
+        password: 'cityslicka',
+      );
+
+      expect(result.success, isTrue);
+      expect(result.token, 'QpwL5tke4Pnpja7X4');
+      expect(result.message, isNull);
+    });
+
+    test('login memetakan pesan error server ketika API gagal', () async {
+      final client = MockClient((request) async {
+        return http.Response(
+          jsonEncode({'error': 'user not found'}),
+          400,
+        );
+      });
+
+      final service = AuthService(client: client);
+      final result = await service.login(
+        email: 'unknown@kostku.id',
+        password: 'salah',
+      );
+
+      expect(result.success, isFalse);
+      expect(result.token, isNull);
+      expect(result.message, contains('Akun tidak ditemukan'));
+    });
+
+    test('register mengembalikan token ketika API mengembalikan 200', () async {
+      final client = MockClient((request) async {
+        expect(request.url.toString(), '${AuthService.baseUrl}/register');
+        return http.Response(
+          jsonEncode({'id': 4, 'token': 'QpwL5tke4Pnpja7X4'}),
+          200,
+        );
+      });
+
+      final service = AuthService(client: client);
+      final result = await service.register(
+        name: 'Nadia Kusuma',
+        phone: '+6281234567890',
+        email: 'eve.holt@reqres.in',
+        password: 'cityslicka',
+      );
+
+      expect(result.success, isTrue);
+      expect(result.token, 'QpwL5tke4Pnpja7X4');
+    });
+  });
+
+  group('AuthController & FlutterSecureStorage', () {
+    test('checkAuthStatus membaca token dari FlutterSecureStorage', () async {
+      FlutterSecureStorage.setMockInitialValues({
+        AuthController.tokenKey: 'stored-token-123',
+        AuthController.emailKey: 'eve.holt@reqres.in',
+      });
+
+      final auth = AuthController();
+      final authenticated = await auth.checkAuthStatus();
+
+      expect(authenticated, isTrue);
+      expect(auth.token.value, 'stored-token-123');
+      expect(auth.userEmail.value, 'eve.holt@reqres.in');
+    });
+
+    test('login menyimpan token ke FlutterSecureStorage dan logout menghapusnya',
+        () async {
+      final client = MockClient((_) async {
+        return http.Response(jsonEncode({'token': 'tok-abc'}), 200);
+      });
+      const storage = FlutterSecureStorage();
+      final auth = AuthController(
+        storage: storage,
+        authService: AuthService(client: client),
+      );
+      Get.put<AuthController>(auth, permanent: true);
+
+      final success = await auth.login(
+        email: 'eve.holt@reqres.in',
+        password: 'cityslicka',
+      );
+
+      expect(success, isTrue);
+      expect(auth.isAuthenticated, isTrue);
+      expect(await storage.read(key: AuthController.tokenKey), 'tok-abc');
+
+      await auth.logout();
+
+      expect(auth.isAuthenticated, isFalse);
+      expect(auth.token.value, isNull);
+      expect(await storage.read(key: AuthController.tokenKey), isNull);
+    });
+  });
+
+  group('AuthMiddleware', () {
+    test('mengarahkan ke Login bila belum terautentikasi', () {
+      Get.put<AuthController>(AuthController(), permanent: true);
+      final middleware = AuthMiddleware();
+
+      final redirect = middleware.redirect(AppRoutes.home);
+
+      expect(redirect, isNotNull);
+      expect(redirect!.name, AppRoutes.login);
+    });
+
+    test('mengizinkan akses bila sudah terautentikasi', () {
+      final auth = AuthController();
+      auth.token.value = 'valid-token';
+      Get.put<AuthController>(auth, permanent: true);
+      final middleware = AuthMiddleware();
+
+      final redirect = middleware.redirect(AppRoutes.home);
+
+      expect(redirect, isNull);
+    });
+  });
+
+  group('Widget & Navigation Flow', () {
+    List<GetPage<dynamic>> buildTestPages({
+      Duration splashDelay = Duration.zero,
+    }) {
+      return [
+        GetPage(
+          name: AppRoutes.splash,
+          page: () => const SplashView(),
+          binding: BindingsBuilder(() {
+            Get.put(SplashController(splashDelay: splashDelay));
+          }),
+        ),
+        GetPage(
+          name: AppRoutes.login,
+          page: () => const LoginView(),
+          binding: LoginBinding(),
+        ),
+        GetPage(
+          name: AppRoutes.register,
+          page: () => const RegisterView(),
+          binding: RegisterBinding(),
+        ),
+        GetPage(
+          name: AppRoutes.home,
+          page: () => const HomeView(),
+          middlewares: [AuthMiddleware()],
+        ),
+      ];
+    }
+
+    testWidgets('SplashView mengarahkan ke LoginView bila token kosong',
+        (tester) async {
+      Get.put<AuthController>(AuthController(), permanent: true);
+
+      await tester.pumpWidget(
+        GetMaterialApp(
+          theme: KostkuTheme.lightTheme,
+          initialRoute: AppRoutes.splash,
+          getPages: buildTestPages(),
+        ),
+      );
+
+      expect(find.text('Temukan Kost Impianmu'), findsOneWidget);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Masuk ke Kostku'), findsOneWidget);
+      expect(find.text('Masuk Sekarang'), findsOneWidget);
+    });
+
+    testWidgets('SplashView mengarahkan ke HomeView bila token tersedia',
+        (tester) async {
+      FlutterSecureStorage.setMockInitialValues({
+        AuthController.tokenKey: 'saved-token',
+        AuthController.nameKey: 'Nadia Kusuma',
+      });
+      Get.put<AuthController>(AuthController(), permanent: true);
+
+      await tester.pumpWidget(
+        GetMaterialApp(
+          theme: KostkuTheme.lightTheme,
+          initialRoute: AppRoutes.splash,
+          getPages: buildTestPages(),
+        ),
+      );
+
+      await tester.pumpAndSettle();
+
+      expect(find.text('Selamat Datang'), findsOneWidget);
+      expect(find.text('Nadia Kusuma'), findsOneWidget);
+    });
+
+    testWidgets('Route middleware memblokir /home saat belum login',
+        (tester) async {
+      Get.put<AuthController>(AuthController(), permanent: true);
+
+      await tester.pumpWidget(
+        GetMaterialApp(
+          theme: KostkuTheme.lightTheme,
+          initialRoute: AppRoutes.home,
+          getPages: AppPages.pages,
+        ),
+      );
+
+      await tester.pumpAndSettle();
+      expect(find.text('Masuk ke Kostku'), findsOneWidget);
+    });
+
+    testWidgets('Login gagal menampilkan pesan error dan Daftar ke RegisterView',
+        (tester) async {
+      final client = MockClient((_) async {
+        return http.Response(jsonEncode({'error': 'user not found'}), 400);
+      });
+      Get.put<AuthController>(
+        AuthController(authService: AuthService(client: client)),
+        permanent: true,
+      );
+
+      await tester.pumpWidget(
+        GetMaterialApp(
+          theme: KostkuTheme.lightTheme,
+          initialRoute: AppRoutes.login,
+          getPages: buildTestPages(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.enterText(
+        find.byType(TextFormField).at(0),
+        'salah@email.id',
+      );
+      await tester.enterText(
+        find.byType(TextFormField).at(1),
+        'password123',
+      );
+      await tester.tap(find.text('Masuk Sekarang'));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Akun tidak ditemukan'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Daftar'));
+      await tester.tap(find.text('Daftar'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Buat Akun Kostku'), findsOneWidget);
+    });
+
+    testWidgets('Register berhasil dan Logout kembali ke LoginView',
+        (tester) async {
+      final client = MockClient((_) async {
+        return http.Response(
+          jsonEncode({'id': 4, 'token': 'register-token'}),
+          200,
+        );
+      });
+      Get.put<SettingsController>(SettingsController(), permanent: true);
+      Get.put<AuthController>(
+        AuthController(authService: AuthService(client: client)),
+        permanent: true,
+      );
+
+      await tester.pumpWidget(
+        GetMaterialApp(
+          theme: KostkuTheme.lightTheme,
+          initialRoute: AppRoutes.register,
+          getPages: buildTestPages(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextFormField).at(0), 'Nadia Kusuma');
+      await tester.enterText(
+        find.byType(TextFormField).at(1),
+        '+62 812-3456-7890',
+      );
+      await tester.enterText(
+        find.byType(TextFormField).at(2),
+        'eve.holt@reqres.in',
+      );
+      await tester.enterText(find.byType(TextFormField).at(3), 'cityslicka');
+
+      await tester.ensureVisible(find.byType(Checkbox));
+      await tester.tap(find.byType(Checkbox));
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.text('Daftar Sekarang'));
+      await tester.tap(find.text('Daftar Sekarang'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Selamat Datang'), findsOneWidget);
+      expect(find.text('Nadia Kusuma'), findsOneWidget);
+
+      await tester.tap(find.text('Logout'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Masuk ke Kostku'), findsOneWidget);
+    });
+  });
+}
