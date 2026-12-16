@@ -4,13 +4,14 @@ Logo.jpeg
 
 dwi
 
+![Alur Kita](https://raw.githubusercontent.com/manusiabernafas/KOSTKU-Pencarian-Dan-Booking/main/Alurkita.png)
 
 Short Story
 
 <img src="https://raw.githubusercontent.com/manusiabernafas/KOSTKU-Pencarian-Dan-Booking/refs/heads/main/Story%20Telling.jfif" alt="Story Telling KostKu" width="1080" height="720" />
 
 
-![Alur Kita](https://raw.githubusercontent.com/manusiabernafas/KOSTKU-Pencarian-Dan-Booking/main/Alurkita.png)
+
 
 
 
