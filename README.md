@@ -1,8 +1,8 @@
-# KOSTKU-Pencarian-Dan-Booking
-elsadw
-Logo.jpeg
+<p align="center">
+  <img src="./Logo.jpeg" alt="Logo KOSTKU" width="240" />
+</p>
 
-dwi
+# KOSTKU-Pencarian-Dan-Booking
 
 ![Alur Kita](https://raw.githubusercontent.com/manusiabernafas/KOSTKU-Pencarian-Dan-Booking/main/Alurkita.png)
 
