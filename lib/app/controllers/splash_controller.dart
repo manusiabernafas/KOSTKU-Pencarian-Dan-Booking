@@ -7,7 +7,7 @@ class SplashController extends GetxController {
   final Duration splashDelay;
 
   SplashController({
-    this.splashDelay = const Duration(milliseconds: 1600),
+    this.splashDelay = const Duration(seconds: 10),
   });
 
   @override

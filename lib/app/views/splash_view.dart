@@ -60,7 +60,7 @@ class SplashView extends GetView<SplashController> {
                     ),
                   ),
                   const Spacer(),
-                  const KostkuLogo(size: 168),
+                  const _AnimatedSplashLogo(),
                   const SizedBox(height: 28),
                   const Text(
                     'Temukan Kost Impianmu',
@@ -109,6 +109,59 @@ class SplashView extends GetView<SplashController> {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _AnimatedSplashLogo extends StatefulWidget {
+  const _AnimatedSplashLogo();
+
+  @override
+  State<_AnimatedSplashLogo> createState() => _AnimatedSplashLogoState();
+}
+
+class _AnimatedSplashLogoState extends State<_AnimatedSplashLogo>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late final Animation<double> _scaleAnimation;
+  late final Animation<double> _floatAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2200),
+    )..repeat(reverse: true);
+
+    final curved = CurvedAnimation(
+      parent: _controller,
+      curve: Curves.easeInOut,
+    );
+    _scaleAnimation = Tween<double>(begin: 0.96, end: 1.04).animate(curved);
+    _floatAnimation = Tween<double>(begin: -5.0, end: 5.0).animate(curved);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, child) {
+        return Transform.translate(
+          offset: Offset(0, _floatAnimation.value),
+          child: Transform.scale(
+            scale: _scaleAnimation.value,
+            child: child,
+          ),
+        );
+      },
+      child: const KostkuLogo(size: 168),
     );
   }
 }
