@@ -1,6 +1,8 @@
+import 'dart:convert';
 import 'dart:math' as math;
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:http/http.dart' as http;
 import '../models/kost_model.dart';
 
 enum LocationFetchStatus {
@@ -152,9 +154,64 @@ class LocationService {
         return (shortLabel, fullAddress);
       }
     } catch (_) {
-      // Fallback ketika geocoder offline atau platform tidak mendukung reverse geocoding.
+      // Fallback ke Nominatim OpenStreetMap (khususnya untuk Flutter Web).
     }
+
+    final nominatim = await _nominatimReverseGeocode(lat, lng);
+    if (nominatim != null) {
+      return nominatim;
+    }
+
     return _nearestSurabayaFallback(lat, lng);
+  }
+
+  Future<(String, String)?> _nominatimReverseGeocode(
+    double lat,
+    double lng,
+  ) async {
+    try {
+      final uri = Uri.parse(
+        'https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=$lat&lon=$lng&accept-language=id',
+      );
+      final response = await http
+          .get(uri, headers: const {'Accept': 'application/json'})
+          .timeout(const Duration(seconds: 5));
+      if (response.statusCode != 200) return null;
+
+      final data = jsonDecode(response.body);
+      if (data is! Map<String, dynamic>) return null;
+      final address = data['address'];
+      if (address is Map<String, dynamic>) {
+        final sub = (address['suburb'] ??
+                address['village'] ??
+                address['town'] ??
+                address['city_district'] ??
+                '')
+            .toString()
+            .trim();
+        final city = (address['city'] ??
+                address['county'] ??
+                address['state_district'] ??
+                address['state'] ??
+                '')
+            .toString()
+            .trim();
+        final shortParts = <String>[
+          if (sub.isNotEmpty) sub,
+          if (city.isNotEmpty && city != sub) city,
+        ];
+        final displayName = (data['display_name'] ?? '').toString().trim();
+        if (shortParts.isNotEmpty || displayName.isNotEmpty) {
+          return (
+            shortParts.isNotEmpty ? shortParts.join(', ') : displayName,
+            displayName.isNotEmpty ? displayName : shortParts.join(', '),
+          );
+        }
+      }
+    } catch (_) {
+      // Abaikan bila offline atau timeout.
+    }
+    return null;
   }
 
   Future<bool> openAppSettings() => Geolocator.openAppSettings();

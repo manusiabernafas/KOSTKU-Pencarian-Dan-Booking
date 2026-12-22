@@ -196,4 +196,48 @@ void main() {
     expect(controller.selectedType.value, KostType.semua);
     expect(find.text('Kost Gubeng Asri'), findsOneWidget);
   });
+
+  testWidgets(
+      'KostMapView tampil rapi tanpa overflow di layar mobile, compact, dan desktop',
+      (tester) async {
+    final fakeLocation = _FakeLocationService(LocationResult.surabayaDefault());
+    final controller = KostController(
+      locationService: fakeLocation,
+      autoFetchLocation: false,
+      enableLocalStorage: false,
+    );
+    Get.put<KostController>(controller, permanent: true);
+
+    Future<void> pumpAtSize(Size size) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1.0;
+      await tester.pumpWidget(
+        GetMaterialApp(
+          theme: KostkuTheme.lightTheme,
+          home: const KostMapView(),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    // Mobile portrait
+    await pumpAtSize(const Size(390, 844));
+    expect(find.text('Gubeng & Surabaya'), findsOneWidget);
+    expect(find.text('Lihat Detail'), findsOneWidget);
+
+    // Short / compact viewport
+    await pumpAtSize(const Size(390, 360));
+    expect(find.text('Lihat Detail'), findsOneWidget);
+
+    // Desktop / Web split layout
+    await pumpAtSize(const Size(1200, 720));
+    expect(find.text('Kost Gubeng Asri'), findsOneWidget);
+    expect(find.text('Lihat Detail'), findsWidgets);
+  });
 }
