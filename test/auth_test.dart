@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:get_nav_app/app/bindings/auth_binding.dart';
 import 'package:get_nav_app/app/controllers/auth_controller.dart';
+import 'package:get_nav_app/app/controllers/kost_controller.dart';
 import 'package:get_nav_app/app/controllers/settings_controller.dart';
 import 'package:get_nav_app/app/controllers/splash_controller.dart';
 import 'package:get_nav_app/app/middlewares/auth_middleware.dart';
@@ -14,6 +15,7 @@ import 'package:get_nav_app/app/services/auth_service.dart';
 import 'package:get_nav_app/app/theme/kostku_theme.dart';
 import 'package:get_nav_app/app/views/forgot_password_view.dart';
 import 'package:get_nav_app/app/views/home_view.dart';
+import 'package:get_nav_app/app/views/kost_map_view.dart';
 import 'package:get_nav_app/app/views/login_view.dart';
 import 'package:get_nav_app/app/views/notification_states_view.dart';
 import 'package:get_nav_app/app/views/register_view.dart';
@@ -167,6 +169,16 @@ void main() {
   });
 
   group('Widget & Navigation Flow', () {
+    setUp(() {
+      Get.put<KostController>(
+        KostController(
+          autoFetchLocation: false,
+          enableLocalStorage: false,
+        ),
+        permanent: true,
+      );
+    });
+
     List<GetPage<dynamic>> buildTestPages({
       Duration splashDelay = Duration.zero,
     }) {
@@ -206,6 +218,11 @@ void main() {
         GetPage(
           name: AppRoutes.home,
           page: () => const HomeView(),
+          middlewares: [AuthMiddleware()],
+        ),
+        GetPage(
+          name: AppRoutes.map,
+          page: () => const KostMapView(),
           middlewares: [AuthMiddleware()],
         ),
         GetPage(
@@ -395,6 +412,9 @@ void main() {
       expect(find.text('Selamat Datang'), findsOneWidget);
       expect(find.text('Nadia Kusuma'), findsOneWidget);
 
+      await tester.tap(find.text('Profil'));
+      await tester.pumpAndSettle();
+
       await tester.ensureVisible(find.text('Logout'));
       await tester.tap(find.text('Logout'));
       await tester.pumpAndSettle();
@@ -441,7 +461,7 @@ void main() {
       expect(find.text('Login Berhasil'), findsOneWidget);
       expect(find.text('Lanjutkan ke Beranda'), findsOneWidget);
 
-      await tester.tap(find.text('Lanjutkan ke Beranda'));
+      await tester.pump(const Duration(seconds: 2));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
 
@@ -450,9 +470,9 @@ void main() {
       await tester.pumpAndSettle(const Duration(seconds: 4));
       expect(find.text('Selamat Datang'), findsOneWidget);
       expect(find.text('Pemilik Kost (Admin)'), findsOneWidget);
+      expect(find.text('Temukan Kost Impianmu'), findsOneWidget);
 
-      await tester.ensureVisible(find.text('Popup & Notifikasi'));
-      await tester.tap(find.text('Popup & Notifikasi'));
+      await tester.tap(find.byTooltip('Popup & Notifikasi'));
       await tester.pumpAndSettle();
 
       expect(find.text('4 Status'), findsOneWidget);

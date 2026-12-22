@@ -6,6 +6,7 @@ abstract class AppRoutes {
   static const register = '/register';
   static const forgotPassword = '/forgot-password';
   static const home = '/home';
+  static const map = '/map';
   static const list = '/list';
   static const detail = '/detail';
   static const settings = '/settings';

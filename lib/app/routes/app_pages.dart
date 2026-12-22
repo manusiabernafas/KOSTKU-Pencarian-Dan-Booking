@@ -5,6 +5,7 @@ import '../middlewares/auth_middleware.dart';
 import '../views/detail_view.dart';
 import '../views/forgot_password_view.dart';
 import '../views/home_view.dart';
+import '../views/kost_map_view.dart';
 import '../views/list_view.dart';
 import '../views/login_view.dart';
 import '../views/notification_states_view.dart';
@@ -56,6 +57,12 @@ class AppPages {
       name: AppRoutes.home,
       page: () => const HomeView(),
       middlewares: [AuthMiddleware()],
+    ),
+    GetPage(
+      name: AppRoutes.map,
+      page: () => const KostMapView(),
+      middlewares: [AuthMiddleware()],
+      transition: Transition.rightToLeft,
     ),
     GetPage(
       name: AppRoutes.list,

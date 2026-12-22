@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/auth_controller.dart';
+import '../controllers/kost_controller.dart';
+import '../controllers/settings_controller.dart';
+import '../models/kost_model.dart';
 import '../routes/app_routes.dart';
+import '../services/location_service.dart';
 import '../theme/kostku_theme.dart';
-import '../widgets/kostku_logo.dart';
+import '../widgets/kost_card.dart';
+import 'kost_filter_sheet.dart';
 
 class HomeView extends StatelessWidget {
   const HomeView({super.key});
@@ -11,126 +16,1018 @@ class HomeView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final authController = Get.find<AuthController>();
+    final kostController = Get.isRegistered<KostController>()
+        ? Get.find<KostController>()
+        : Get.put(KostController(), permanent: true);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Kostku Home'),
-        actions: [
-          IconButton(
-            tooltip: 'Popup & Notifikasi',
-            onPressed: () => Get.toNamed(AppRoutes.notifications),
-            icon: const Icon(Icons.notifications_none_rounded),
-          ),
-          IconButton(
-            tooltip: 'Logout',
-            onPressed: authController.logout,
-            icon: const Icon(Icons.logout_rounded),
-          ),
-        ],
+      backgroundColor: KostkuColors.warmCream,
+      body: SafeArea(
+        child: Obx(() {
+          switch (kostController.currentTab.value) {
+            case 1:
+              return _FavoriteTab(controller: kostController);
+            case 2:
+              return _BookingTab(controller: kostController);
+            case 3:
+              return _ProfileTab(
+                authController: authController,
+                kostController: kostController,
+              );
+            default:
+              return _ExploreTab(
+                authController: authController,
+                kostController: kostController,
+              );
+          }
+        }),
       ),
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const KostkuLogo(size: 88),
-              const SizedBox(height: 16),
-              const Text(
-                'Selamat Datang',
-                style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+      bottomNavigationBar: Obx(
+        () => Container(
+          decoration: const BoxDecoration(
+            color: KostkuColors.ivoryCard,
+            border: Border(
+              top: BorderSide(color: KostkuColors.cardBorder),
+            ),
+          ),
+          child: BottomNavigationBar(
+            currentIndex: kostController.currentTab.value,
+            onTap: (index) => kostController.currentTab.value = index,
+            type: BottomNavigationBarType.fixed,
+            backgroundColor: KostkuColors.ivoryCard,
+            elevation: 0,
+            selectedItemColor: KostkuColors.espressoBrown,
+            unselectedItemColor: KostkuColors.secondaryText.withValues(alpha: 0.72),
+            selectedLabelStyle: const TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w700,
+            ),
+            unselectedLabelStyle: const TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w500,
+            ),
+            items: const [
+              BottomNavigationBarItem(
+                icon: Icon(Icons.home_outlined),
+                activeIcon: Icon(Icons.home_rounded),
+                label: 'Beranda',
               ),
-              const SizedBox(height: 6),
-              Obx(() {
-                final displayUser = authController.userName.value ??
-                    authController.userEmail.value ??
-                    'Penghuni Kostku';
-                final role = authController.userRole.value;
-                final property = authController.propertyName.value;
-                return Column(
-                  children: [
-                    Text(
-                      displayUser,
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: Theme.of(context)
-                            .textTheme
-                            .bodySmall
-                            ?.color
-                            ?.withValues(alpha: 0.85),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: role.badgeBackground,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            role.badgeIcon,
-                            size: 14,
-                            color: role.badgeForeground,
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            property != null && property.isNotEmpty
-                                ? '${role.label} • $property'
-                                : role.label,
-                            style: TextStyle(
-                              color: role.badgeForeground,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                );
-              }),
-              const SizedBox(height: 24),
-              ElevatedButton(
-                onPressed: () => Get.toNamed(AppRoutes.list),
-                child: const Text('Lihat Daftar Item'),
+              BottomNavigationBarItem(
+                icon: Icon(Icons.favorite_border_rounded),
+                activeIcon: Icon(Icons.favorite_rounded),
+                label: 'Favorit',
               ),
-              const SizedBox(height: 12),
-              ElevatedButton(
-                onPressed: () => Get.toNamed(AppRoutes.notifications),
-                child: const Text('Popup & Notifikasi'),
+              BottomNavigationBarItem(
+                icon: Icon(Icons.receipt_long_outlined),
+                activeIcon: Icon(Icons.receipt_long_rounded),
+                label: 'Pesanan',
               ),
-              const SizedBox(height: 12),
-              ElevatedButton(
-                onPressed: () => Get.toNamed(AppRoutes.settings),
-                child: const Text('Pengaturan'),
-              ),
-              const SizedBox(height: 12),
-              OutlinedButton.icon(
-                onPressed: authController.logout,
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: KostkuColors.caramelAccent,
-                  side: const BorderSide(color: KostkuColors.caramelAccent),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(28),
-                  ),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 12,
-                  ),
-                ),
-                icon: const Icon(Icons.logout_rounded, size: 18),
-                label: const Text('Logout'),
+              BottomNavigationBarItem(
+                icon: Icon(Icons.person_outline_rounded),
+                activeIcon: Icon(Icons.person_rounded),
+                label: 'Profil',
               ),
             ],
           ),
         ),
       ),
+    );
+  }
+}
+
+class _ExploreTab extends StatelessWidget {
+  final AuthController authController;
+  final KostController kostController;
+
+  const _ExploreTab({
+    required this.authController,
+    required this.kostController,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return RefreshIndicator(
+      color: KostkuColors.espressoBrown,
+      onRefresh: () => kostController.detectLocation(showFeedback: true),
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
+        children: [
+          // Top greeting header
+          Row(
+            children: [
+              CircleAvatar(
+                radius: 22,
+                backgroundColor: KostkuColors.softCreamInput,
+                backgroundImage: const AssetImage('assets/images/logo.jpeg'),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Obx(() {
+                  final displayUser = authController.userName.value ??
+                      authController.userEmail.value ??
+                      'Penghuni Kostku';
+                  final role = authController.userRole.value;
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Selamat Datang',
+                        style: TextStyle(
+                          color: KostkuColors.secondaryText,
+                          fontSize: 12,
+                        ),
+                      ),
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              displayUser,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: KostkuColors.espressoBrown,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 7,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: role.badgeBackground,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Text(
+                              role.label,
+                              style: TextStyle(
+                                color: role.badgeForeground,
+                                fontSize: 9.5,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  );
+                }),
+              ),
+              Material(
+                color: KostkuColors.ivoryCard,
+                shape: const CircleBorder(
+                  side: BorderSide(color: KostkuColors.cardBorder),
+                ),
+                child: IconButton(
+                  tooltip: 'Popup & Notifikasi',
+                  onPressed: () => Get.toNamed(AppRoutes.notifications),
+                  icon: const Icon(
+                    Icons.notifications_none_rounded,
+                    color: KostkuColors.espressoBrown,
+                    size: 21,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 18),
+          const Text(
+            'Temukan Kost Impianmu',
+            style: TextStyle(
+              color: KostkuColors.espressoBrown,
+              fontSize: 25,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.4,
+            ),
+          ),
+          const SizedBox(height: 14),
+
+          // Search + Filter button
+          Row(
+            children: [
+              Expanded(
+                child: Container(
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: KostkuColors.ivoryCard,
+                    borderRadius: BorderRadius.circular(26),
+                    border: Border.all(color: KostkuColors.cardBorder),
+                  ),
+                  child: TextField(
+                    controller: kostController.searchController,
+                    onChanged: kostController.updateSearchQuery,
+                    style: const TextStyle(
+                      color: KostkuColors.espressoBrown,
+                      fontSize: 13.5,
+                    ),
+                    decoration: const InputDecoration(
+                      hintText: 'Cari nama kost atau lokasi...',
+                      hintStyle: TextStyle(
+                        color: KostkuColors.secondaryText,
+                        fontSize: 13,
+                      ),
+                      prefixIcon: Icon(
+                        Icons.search_rounded,
+                        color: KostkuColors.secondaryText,
+                        size: 20,
+                      ),
+                      border: InputBorder.none,
+                      contentPadding: EdgeInsets.symmetric(vertical: 13),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Obx(() {
+                final count = kostController.activeFilterCount;
+                return Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Material(
+                      color: KostkuColors.espressoBrown,
+                      shape: const CircleBorder(),
+                      child: InkWell(
+                        customBorder: const CircleBorder(),
+                        onTap: () => showKostFilterSheet(context, kostController),
+                        child: const SizedBox(
+                          width: 48,
+                          height: 48,
+                          child: Icon(
+                            Icons.tune_rounded,
+                            color: Colors.white,
+                            size: 21,
+                          ),
+                        ),
+                      ),
+                    ),
+                    if (count > 0)
+                      Positioned(
+                        top: -2,
+                        right: -2,
+                        child: Container(
+                          width: 18,
+                          height: 18,
+                          alignment: Alignment.center,
+                          decoration: const BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: KostkuColors.caramelAccent,
+                          ),
+                          child: Text(
+                            '$count',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                );
+              }),
+            ],
+          ),
+          const SizedBox(height: 14),
+
+          // Category chips
+          SizedBox(
+            height: 36,
+            child: Obx(() {
+              final selectedType = kostController.selectedType.value;
+              return ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: KostType.values.length,
+                separatorBuilder: (_, _) => const SizedBox(width: 8),
+                itemBuilder: (_, index) {
+                  final type = KostType.values[index];
+                  final selected = selectedType == type;
+                  return Material(
+                    color: selected
+                        ? KostkuColors.espressoBrown.withValues(alpha: 0.78)
+                        : KostkuColors.ivoryCard,
+                    borderRadius: BorderRadius.circular(20),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(20),
+                      onTap: () => kostController.setType(type),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 18,
+                          vertical: 7,
+                        ),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: selected
+                                ? Colors.transparent
+                                : KostkuColors.cardBorder,
+                          ),
+                        ),
+                        child: Center(
+                          child: Text(
+                            type.label,
+                            style: TextStyle(
+                              color: selected
+                                  ? Colors.white
+                                  : KostkuColors.secondaryText,
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              );
+            }),
+          ),
+          const SizedBox(height: 16),
+
+          // Dark espresso GPS Location Banner Card (opens Map View)
+          Obx(() {
+            final status = kostController.locationStatus.value;
+            final isLoading = status == LocationFetchStatus.loading;
+            final isIssue = status == LocationFetchStatus.denied ||
+                status == LocationFetchStatus.deniedForever ||
+                status == LocationFetchStatus.serviceDisabled;
+
+            return Material(
+              color: KostkuColors.espressoBrown,
+              borderRadius: BorderRadius.circular(24),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(24),
+                onTap: () => Get.toNamed(AppRoutes.map),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 15,
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.white.withValues(alpha: 0.14),
+                        ),
+                        child: isLoading
+                            ? const Padding(
+                                padding: EdgeInsets.all(12),
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2.2,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : Icon(
+                                isIssue
+                                    ? Icons.location_off_rounded
+                                    : Icons.location_on_rounded,
+                                color: KostkuColors.softCreamInput,
+                                size: 22,
+                              ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              kostController.locationShortLabel.value,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 14.5,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              kostController.locationSubtitle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: Colors.white.withValues(alpha: 0.78),
+                                fontSize: 11.5,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: 'Perbarui GPS',
+                        onPressed: isLoading
+                            ? null
+                            : () => kostController.detectLocation(
+                                  showFeedback: true,
+                                ),
+                        icon: const Icon(
+                          Icons.my_location_rounded,
+                          color: Colors.white70,
+                          size: 19,
+                        ),
+                      ),
+                      const Icon(
+                        Icons.arrow_forward_rounded,
+                        color: Colors.white,
+                        size: 20,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          }),
+
+          // Permission-denied notice banner (never crashes, gives clear action)
+          Obx(() {
+            final status = kostController.locationStatus.value;
+            final isIssue = status == LocationFetchStatus.denied ||
+                status == LocationFetchStatus.deniedForever ||
+                status == LocationFetchStatus.serviceDisabled;
+            if (!isIssue) return const SizedBox.shrink();
+            return Container(
+              margin: const EdgeInsets.only(top: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: BoxDecoration(
+                color: KostkuColors.errorBackground,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: KostkuColors.errorBorder),
+              ),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.info_outline_rounded,
+                    color: KostkuColors.errorText,
+                    size: 18,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      kostController.locationMessage.value ??
+                          'Izin lokasi ditolak. Menampilkan kost Surabaya.',
+                      style: const TextStyle(
+                        color: KostkuColors.errorText,
+                        fontSize: 11.5,
+                        height: 1.35,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  TextButton(
+                    style: TextButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    onPressed: () {
+                      if (status == LocationFetchStatus.deniedForever) {
+                        kostController.locationService.openAppSettings();
+                      } else if (status ==
+                          LocationFetchStatus.serviceDisabled) {
+                        kostController.locationService.openLocationSettings();
+                      } else {
+                        kostController.detectLocation(showFeedback: true);
+                      }
+                    },
+                    child: Text(
+                      status == LocationFetchStatus.denied
+                          ? 'Izinkan'
+                          : 'Atur',
+                      style: const TextStyle(
+                        color: KostkuColors.errorText,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }),
+
+          const SizedBox(height: 20),
+
+          // Section header
+          Row(
+            children: [
+              const Text(
+                'Kost Rekomendasi',
+                style: TextStyle(
+                  color: KostkuColors.espressoBrown,
+                  fontSize: 17.5,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const Spacer(),
+              TextButton(
+                onPressed: () {
+                  if (kostController.activeFilterCount > 0 ||
+                      kostController.searchQuery.value.isNotEmpty) {
+                    kostController.resetFilters();
+                  } else {
+                    Get.toNamed(AppRoutes.map);
+                  }
+                },
+                style: TextButton.styleFrom(
+                  padding: EdgeInsets.zero,
+                  minimumSize: Size.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                child: Obx(
+                  () => Text(
+                    kostController.activeFilterCount > 0
+                        ? 'Reset filter'
+                        : 'Lihat peta',
+                    style: const TextStyle(
+                      color: KostkuColors.secondaryText,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+
+          // Kost recommendation list sorted by GPS distance
+          Obx(() {
+            final kosts = kostController.filteredKosts;
+            if (kosts.isEmpty) {
+              return Container(
+                padding: const EdgeInsets.all(28),
+                decoration: BoxDecoration(
+                  color: KostkuColors.ivoryCard,
+                  borderRadius: BorderRadius.circular(22),
+                  border: Border.all(color: KostkuColors.cardBorder),
+                ),
+                child: Column(
+                  children: [
+                    const Icon(
+                      Icons.search_off_rounded,
+                      size: 40,
+                      color: KostkuColors.secondaryText,
+                    ),
+                    const SizedBox(height: 10),
+                    const Text(
+                      'Tidak ada kost yang cocok',
+                      style: TextStyle(
+                        color: KostkuColors.espressoBrown,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    const Text(
+                      'Coba ubah filter area Surabaya atau rentang harga.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: KostkuColors.secondaryText,
+                        fontSize: 12.5,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    ElevatedButton(
+                      onPressed: kostController.resetFilters,
+                      child: const Text('Reset Filter'),
+                    ),
+                  ],
+                ),
+              );
+            }
+
+            return Column(
+              children: kosts
+                  .map(
+                    (kost) => KostCard(
+                      kost: kost,
+                      distanceText: kostController.formattedDistanceFor(kost),
+                      isFavorite: kostController.isFavorite(kost.id),
+                      onTap: () =>
+                          showKostDetailSheet(context, kost, kostController),
+                      onFavoriteTap: () => kostController.toggleFavorite(kost.id),
+                    ),
+                  )
+                  .toList(),
+            );
+          }),
+        ],
+      ),
+    );
+  }
+}
+
+class _FavoriteTab extends StatelessWidget {
+  final KostController controller;
+
+  const _FavoriteTab({required this.controller});
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
+      children: [
+        const Text(
+          'Kost Favorit',
+          style: TextStyle(
+            color: KostkuColors.espressoBrown,
+            fontSize: 23,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        const SizedBox(height: 4),
+        const Text(
+          'Kost pilihanmu di area Surabaya yang disimpan.',
+          style: TextStyle(
+            color: KostkuColors.secondaryText,
+            fontSize: 13,
+          ),
+        ),
+        const SizedBox(height: 18),
+        Obx(() {
+          final favs = controller.favoriteKosts;
+          if (favs.isEmpty) {
+            return Container(
+              padding: const EdgeInsets.all(28),
+              decoration: BoxDecoration(
+                color: KostkuColors.ivoryCard,
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(color: KostkuColors.cardBorder),
+              ),
+              child: Column(
+                children: [
+                  const Icon(
+                    Icons.favorite_border_rounded,
+                    size: 42,
+                    color: KostkuColors.caramelAccent,
+                  ),
+                  const SizedBox(height: 10),
+                  const Text(
+                    'Belum ada kost favorit',
+                    style: TextStyle(
+                      color: KostkuColors.espressoBrown,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  const Text(
+                    'Ketuk ikon hati pada kartu kost di Beranda untuk menyimpannya.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: KostkuColors.secondaryText,
+                      fontSize: 12.5,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  ElevatedButton(
+                    onPressed: () => controller.currentTab.value = 0,
+                    child: const Text('Cari Kost'),
+                  ),
+                ],
+              ),
+            );
+          }
+
+          return Column(
+            children: favs
+                .map(
+                  (kost) => KostCard(
+                    kost: kost,
+                    distanceText: controller.formattedDistanceFor(kost),
+                    isFavorite: true,
+                    onTap: () => showKostDetailSheet(context, kost, controller),
+                    onFavoriteTap: () => controller.toggleFavorite(kost.id),
+                  ),
+                )
+                .toList(),
+          );
+        }),
+      ],
+    );
+  }
+}
+
+class _BookingTab extends StatelessWidget {
+  final KostController controller;
+
+  const _BookingTab({required this.controller});
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
+      children: [
+        const Text(
+          'Pesanan Saya',
+          style: TextStyle(
+            color: KostkuColors.espressoBrown,
+            fontSize: 23,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        const SizedBox(height: 4),
+        const Text(
+          'Riwayat pengajuan sewa kost yang kamu kirim.',
+          style: TextStyle(
+            color: KostkuColors.secondaryText,
+            fontSize: 13,
+          ),
+        ),
+        const SizedBox(height: 18),
+        Obx(() {
+          final items = controller.bookings;
+          if (items.isEmpty) {
+            return Container(
+              padding: const EdgeInsets.all(28),
+              decoration: BoxDecoration(
+                color: KostkuColors.ivoryCard,
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(color: KostkuColors.cardBorder),
+              ),
+              child: const Column(
+                children: [
+                  Icon(
+                    Icons.receipt_long_outlined,
+                    size: 42,
+                    color: KostkuColors.caramelAccent,
+                  ),
+                  SizedBox(height: 10),
+                  Text(
+                    'Belum ada pesanan',
+                    style: TextStyle(
+                      color: KostkuColors.espressoBrown,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  SizedBox(height: 6),
+                  Text(
+                    'Pilih kost di Beranda atau Peta lalu ketuk Ajukan Booking.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: KostkuColors.secondaryText,
+                      fontSize: 12.5,
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }
+
+          return Column(
+            children: items
+                .map(
+                  (record) => Container(
+                    margin: const EdgeInsets.only(bottom: 12),
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: KostkuColors.ivoryCard,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: KostkuColors.cardBorder),
+                    ),
+                    child: Row(
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(14),
+                          child: Image.asset(
+                            record.imageAsset,
+                            width: 68,
+                            height: 68,
+                            fit: BoxFit.cover,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                record.kostName,
+                                style: const TextStyle(
+                                  color: KostkuColors.espressoBrown,
+                                  fontSize: 14.5,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                '${record.area} • ${record.createdAt}',
+                                style: const TextStyle(
+                                  color: KostkuColors.secondaryText,
+                                  fontSize: 11.5,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 9,
+                                  vertical: 3,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: KostkuColors.softCreamInput,
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Text(
+                                  record.status,
+                                  style: const TextStyle(
+                                    color: KostkuColors.caramelAccent,
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+                .toList(),
+          );
+        }),
+      ],
+    );
+  }
+}
+
+class _ProfileTab extends StatelessWidget {
+  final AuthController authController;
+  final KostController kostController;
+
+  const _ProfileTab({
+    required this.authController,
+    required this.kostController,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final settingsController = Get.isRegistered<SettingsController>()
+        ? Get.find<SettingsController>()
+        : null;
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
+      children: [
+        const Text(
+          'Profil Akun',
+          style: TextStyle(
+            color: KostkuColors.espressoBrown,
+            fontSize: 23,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        const SizedBox(height: 16),
+        Container(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            color: KostkuColors.ivoryCard,
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: KostkuColors.cardBorder),
+          ),
+          child: Obx(() {
+            final name = authController.userName.value ??
+                authController.userEmail.value ??
+                'Penghuni Kostku';
+            final email = authController.userEmail.value ?? '-';
+            final role = authController.userRole.value;
+            return Row(
+              children: [
+                const CircleAvatar(
+                  radius: 28,
+                  backgroundColor: KostkuColors.softCreamInput,
+                  backgroundImage: AssetImage('assets/images/logo.jpeg'),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        name,
+                        style: const TextStyle(
+                          color: KostkuColors.espressoBrown,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        email,
+                        style: const TextStyle(
+                          color: KostkuColors.secondaryText,
+                          fontSize: 12.5,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: role.badgeBackground,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Text(
+                          role.label,
+                          style: TextStyle(
+                            color: role.badgeForeground,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            );
+          }),
+        ),
+        const SizedBox(height: 14),
+        Material(
+          color: KostkuColors.ivoryCard,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(22),
+            side: const BorderSide(color: KostkuColors.cardBorder),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            children: [
+              Obx(
+                () => ListTile(
+                  leading: Icon(
+                    kostController.isFromGps.value
+                        ? Icons.gps_fixed_rounded
+                        : Icons.location_on_outlined,
+                    color: KostkuColors.caramelAccent,
+                  ),
+                  title: const Text(
+                    'Lokasi GPS Saat Ini',
+                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                  ),
+                  subtitle: Text(
+                    kostController.locationFullAddress.value,
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                  trailing: const Icon(Icons.refresh_rounded, size: 20),
+                  onTap: () => kostController.detectLocation(showFeedback: true),
+                ),
+              ),
+              const Divider(height: 1, color: KostkuColors.cardBorder),
+              ListTile(
+                leading: const Icon(
+                  Icons.map_outlined,
+                  color: KostkuColors.espressoBrown,
+                ),
+                title: const Text(
+                  'Peta Lokasi Kost Surabaya',
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                ),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => Get.toNamed(AppRoutes.map),
+              ),
+              if (settingsController != null) ...[
+                const Divider(height: 1, color: KostkuColors.cardBorder),
+                Obx(
+                  () => SwitchListTile(
+                    title: const Text(
+                      'Mode Gelap',
+                      style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                    ),
+                    value: settingsController.isDark.value,
+                    onChanged: settingsController.toggleTheme,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: 18),
+        OutlinedButton.icon(
+          onPressed: authController.logout,
+          style: OutlinedButton.styleFrom(
+            foregroundColor: KostkuColors.caramelAccent,
+            side: const BorderSide(color: KostkuColors.caramelAccent),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(28),
+            ),
+            padding: const EdgeInsets.symmetric(vertical: 14),
+          ),
+          icon: const Icon(Icons.logout_rounded, size: 18),
+          label: const Text(
+            'Logout',
+            style: TextStyle(fontWeight: FontWeight.w700),
+          ),
+        ),
+      ],
     );
   }
 }

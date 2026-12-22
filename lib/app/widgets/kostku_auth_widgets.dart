@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../theme/kostku_theme.dart';
@@ -346,6 +347,9 @@ class KostkuStatusCard extends StatelessWidget {
 }
 
 /// Menampilkan popup status Kostku di tengah layar dengan GetX dialog.
+///
+/// Jika [autoDismissDuration] diisi, dialog akan otomatis tertutup setelah
+/// durasi tersebut dan menjalankan [onConfirm] tanpa perlu diklik pengguna.
 Future<void> showKostkuStatusDialog({
   required IconData icon,
   required Color iconColor,
@@ -355,35 +359,52 @@ Future<void> showKostkuStatusDialog({
   required String buttonLabel,
   required VoidCallback onConfirm,
   bool isSecondaryButton = false,
+  Duration? autoDismissDuration,
 }) async {
   if (Get.key.currentContext == null) {
     onConfirm();
     return;
   }
 
-  await Get.dialog<void>(
-    Dialog(
-      backgroundColor: Colors.transparent,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 24),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 380),
-        child: KostkuStatusCard(
-          icon: icon,
-          iconColor: iconColor,
-          iconBackground: iconBackground,
-          title: title,
-          message: message,
-          buttonLabel: buttonLabel,
-          isSecondaryButton: isSecondaryButton,
-          onPressed: () {
-            if (Get.isDialogOpen ?? false) {
-              Get.back<void>();
-            }
-            onConfirm();
-          },
+  var hasHandled = false;
+  Timer? autoDismissTimer;
+
+  void handleConfirm() {
+    if (hasHandled) return;
+    hasHandled = true;
+    autoDismissTimer?.cancel();
+    if (Get.isDialogOpen ?? false) {
+      Get.back<void>();
+    }
+    onConfirm();
+  }
+
+  if (autoDismissDuration != null) {
+    autoDismissTimer = Timer(autoDismissDuration, handleConfirm);
+  }
+
+  try {
+    await Get.dialog<void>(
+      Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 380),
+          child: KostkuStatusCard(
+            icon: icon,
+            iconColor: iconColor,
+            iconBackground: iconBackground,
+            title: title,
+            message: message,
+            buttonLabel: buttonLabel,
+            isSecondaryButton: isSecondaryButton,
+            onPressed: handleConfirm,
+          ),
         ),
       ),
-    ),
-    barrierDismissible: false,
-  );
+      barrierDismissible: false,
+    );
+  } finally {
+    autoDismissTimer?.cancel();
+  }
 }

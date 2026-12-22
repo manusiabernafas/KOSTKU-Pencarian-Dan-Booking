@@ -70,6 +70,7 @@ class LoginController extends GetxController {
         message:
             'Selamat datang kembali di KostKu.\nMengarahkan ke beranda sesuai role akunmu.',
         buttonLabel: 'Lanjutkan ke Beranda',
+        autoDismissDuration: const Duration(seconds: 2),
         onConfirm: () {
           Get.offAllNamed(AppRoutes.home);
           showKostkuSuccessSnackbar(

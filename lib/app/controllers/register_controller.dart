@@ -131,6 +131,7 @@ class RegisterController extends GetxController {
         message:
             'Akun KostKu berhasil dibuat. Kamu siap mencari atau mengelola kost impian.',
         buttonLabel: 'Mulai Sekarang',
+        autoDismissDuration: const Duration(seconds: 2),
         onConfirm: () {
           Get.offAllNamed(AppRoutes.home);
           showKostkuSuccessSnackbar(
