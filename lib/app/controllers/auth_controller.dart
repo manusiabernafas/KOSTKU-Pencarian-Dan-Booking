@@ -1,5 +1,6 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get/get.dart';
+import '../models/kostku_role.dart';
 import '../routes/app_routes.dart';
 import '../services/auth_service.dart';
 
@@ -10,6 +11,8 @@ class AuthController extends GetxController {
   static const String nameKey = 'kostku_user_name';
   static const String emailKey = 'kostku_user_email';
   static const String phoneKey = 'kostku_user_phone';
+  static const String roleKey = 'kostku_user_role';
+  static const String propertyKey = 'kostku_property_name';
 
   final FlutterSecureStorage _storage;
   final AuthService _authService;
@@ -24,6 +27,8 @@ class AuthController extends GetxController {
   final userName = RxnString();
   final userEmail = RxnString();
   final userPhone = RxnString();
+  final userRole = KostkuRole.user.obs;
+  final propertyName = RxnString();
   final isLoading = false.obs;
   final errorMessage = RxnString();
 
@@ -36,6 +41,8 @@ class AuthController extends GetxController {
       final storedName = await _storage.read(key: nameKey);
       final storedEmail = await _storage.read(key: emailKey);
       final storedPhone = await _storage.read(key: phoneKey);
+      final storedRole = await _storage.read(key: roleKey);
+      final storedProperty = await _storage.read(key: propertyKey);
 
       token.value = (storedToken != null && storedToken.isNotEmpty)
           ? storedToken
@@ -43,6 +50,8 @@ class AuthController extends GetxController {
       userName.value = storedName;
       userEmail.value = storedEmail;
       userPhone.value = storedPhone;
+      userRole.value = KostkuRole.fromStorage(storedRole);
+      propertyName.value = storedProperty;
     } catch (_) {
       token.value = null;
     }
@@ -60,6 +69,7 @@ class AuthController extends GetxController {
   Future<bool> login({
     required String email,
     required String password,
+    KostkuRole role = KostkuRole.user,
   }) async {
     clearError();
     isLoading.value = true;
@@ -73,6 +83,7 @@ class AuthController extends GetxController {
         await _persistSession(
           newToken: result.token!,
           email: email.trim(),
+          role: role,
         );
         return true;
       }
@@ -91,6 +102,8 @@ class AuthController extends GetxController {
     required String phone,
     required String email,
     required String password,
+    KostkuRole role = KostkuRole.user,
+    String? property,
   }) async {
     clearError();
     isLoading.value = true;
@@ -108,6 +121,8 @@ class AuthController extends GetxController {
           name: name.trim(),
           phone: phone.trim(),
           email: email.trim(),
+          role: role,
+          property: property?.trim(),
         );
         return true;
       }
@@ -129,6 +144,8 @@ class AuthController extends GetxController {
         _storage.delete(key: nameKey),
         _storage.delete(key: emailKey),
         _storage.delete(key: phoneKey),
+        _storage.delete(key: roleKey),
+        _storage.delete(key: propertyKey),
       ]);
     } catch (_) {
       // Tetap bersihkan state lokal meskipun storage gagal diakses.
@@ -137,6 +154,8 @@ class AuthController extends GetxController {
       userName.value = null;
       userEmail.value = null;
       userPhone.value = null;
+      userRole.value = KostkuRole.user;
+      propertyName.value = null;
       errorMessage.value = null;
       isLoading.value = false;
     }
@@ -151,6 +170,8 @@ class AuthController extends GetxController {
     String? name,
     String? phone,
     String? email,
+    KostkuRole? role,
+    String? property,
   }) async {
     await _storage.write(key: tokenKey, value: newToken);
     if (name != null && name.isNotEmpty) {
@@ -164,6 +185,14 @@ class AuthController extends GetxController {
     if (email != null && email.isNotEmpty) {
       await _storage.write(key: emailKey, value: email);
       userEmail.value = email;
+    }
+    if (role != null) {
+      await _storage.write(key: roleKey, value: role.storageValue);
+      userRole.value = role;
+    }
+    if (property != null && property.isNotEmpty) {
+      await _storage.write(key: propertyKey, value: property);
+      propertyName.value = property;
     }
     token.value = newToken;
   }

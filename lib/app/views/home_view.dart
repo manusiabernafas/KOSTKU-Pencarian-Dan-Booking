@@ -17,6 +17,11 @@ class HomeView extends StatelessWidget {
         title: const Text('Kostku Home'),
         actions: [
           IconButton(
+            tooltip: 'Popup & Notifikasi',
+            onPressed: () => Get.toNamed(AppRoutes.notifications),
+            icon: const Icon(Icons.notifications_none_rounded),
+          ),
+          IconButton(
             tooltip: 'Logout',
             onPressed: authController.logout,
             icon: const Icon(Icons.logout_rounded),
@@ -24,7 +29,7 @@ class HomeView extends StatelessWidget {
         ],
       ),
       body: Center(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -40,22 +45,65 @@ class HomeView extends StatelessWidget {
                 final displayUser = authController.userName.value ??
                     authController.userEmail.value ??
                     'Penghuni Kostku';
-                return Text(
-                  displayUser,
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: Theme.of(context)
-                        .textTheme
-                        .bodySmall
-                        ?.color
-                        ?.withValues(alpha: 0.85),
-                  ),
+                final role = authController.userRole.value;
+                final property = authController.propertyName.value;
+                return Column(
+                  children: [
+                    Text(
+                      displayUser,
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: Theme.of(context)
+                            .textTheme
+                            .bodySmall
+                            ?.color
+                            ?.withValues(alpha: 0.85),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: role.badgeBackground,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            role.badgeIcon,
+                            size: 14,
+                            color: role.badgeForeground,
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            property != null && property.isNotEmpty
+                                ? '${role.label} • $property'
+                                : role.label,
+                            style: TextStyle(
+                              color: role.badgeForeground,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 );
               }),
               const SizedBox(height: 24),
               ElevatedButton(
                 onPressed: () => Get.toNamed(AppRoutes.list),
                 child: const Text('Lihat Daftar Item'),
+              ),
+              const SizedBox(height: 12),
+              ElevatedButton(
+                onPressed: () => Get.toNamed(AppRoutes.notifications),
+                child: const Text('Popup & Notifikasi'),
               ),
               const SizedBox(height: 12),
               ElevatedButton(

@@ -14,66 +14,100 @@ class SplashView extends GetView<SplashController> {
 
     return Scaffold(
       backgroundColor: KostkuColors.warmCream,
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 20),
-          child: Column(
-            children: [
-              const Align(
-                alignment: Alignment.topRight,
-                child: Icon(
-                  Icons.auto_awesome_outlined,
-                  color: KostkuColors.caramelAccent,
-                  size: 24,
+      body: Stack(
+        children: [
+          Positioned(
+            top: -40,
+            left: -40,
+            child: Container(
+              width: 140,
+              height: 140,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: KostkuColors.cardBorder.withValues(alpha: 0.7),
+                  width: 1.2,
                 ),
               ),
-              const Spacer(),
-              const KostkuLogo(size: 168),
-              const SizedBox(height: 28),
-              const Text(
-                'Temukan Kost Impianmu',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: KostkuColors.espressoBrown,
-                  fontSize: 25,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.3,
-                ),
-              ),
-              const SizedBox(height: 10),
-              const Text(
-                'Cari, temukan, dan booking kost\ndengan mudah.',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: KostkuColors.secondaryText,
-                  fontSize: 15,
-                  height: 1.45,
-                ),
-              ),
-              const SizedBox(height: 28),
-              const _SplashLoadingDots(),
-              const SizedBox(height: 12),
-              const Text(
-                'Menyiapkan pengalaman terbaik untukmu...',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: KostkuColors.secondaryText,
-                  fontSize: 12.5,
-                ),
-              ),
-              const Spacer(),
-              const Text(
-                'Tempat Tinggal, Rasa Seperti Rumah',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: KostkuColors.secondaryText,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ],
+            ),
           ),
-        ),
+          Positioned(
+            bottom: -50,
+            right: -50,
+            child: Container(
+              width: 170,
+              height: 170,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: KostkuColors.cardBorder.withValues(alpha: 0.7),
+                  width: 1.2,
+                ),
+              ),
+            ),
+          ),
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 20),
+              child: Column(
+                children: [
+                  const Align(
+                    alignment: Alignment.topRight,
+                    child: Icon(
+                      Icons.auto_awesome_outlined,
+                      color: KostkuColors.caramelAccent,
+                      size: 24,
+                    ),
+                  ),
+                  const Spacer(),
+                  const KostkuLogo(size: 168),
+                  const SizedBox(height: 28),
+                  const Text(
+                    'Temukan Kost Impianmu',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: KostkuColors.espressoBrown,
+                      fontSize: 25,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.3,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  const Text(
+                    'Cari, temukan, dan booking kost\ndengan mudah.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: KostkuColors.secondaryText,
+                      fontSize: 15,
+                      height: 1.45,
+                    ),
+                  ),
+                  const SizedBox(height: 28),
+                  const _SplashLoadingDots(),
+                  const SizedBox(height: 12),
+                  const Text(
+                    'Menyiapkan pengalaman terbaik untukmu...',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: KostkuColors.secondaryText,
+                      fontSize: 12.5,
+                    ),
+                  ),
+                  const Spacer(),
+                  const Text(
+                    'Tempat Tinggal, Rasa Seperti Rumah',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: KostkuColors.secondaryText,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -236,3 +236,154 @@ void showKostkuSuccessSnackbar({
     duration: const Duration(seconds: 3),
   );
 }
+
+/// Card status bergaya Kostku untuk Popup & Notifikasi aplikasi.
+class KostkuStatusCard extends StatelessWidget {
+  final IconData icon;
+  final Color iconColor;
+  final Color iconBackground;
+  final String title;
+  final String message;
+  final String buttonLabel;
+  final VoidCallback onPressed;
+  final bool isSecondaryButton;
+
+  const KostkuStatusCard({
+    super.key,
+    required this.icon,
+    required this.iconColor,
+    required this.iconBackground,
+    required this.title,
+    required this.message,
+    required this.buttonLabel,
+    required this.onPressed,
+    this.isSecondaryButton = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
+      decoration: BoxDecoration(
+        color: KostkuColors.ivoryCard,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: KostkuColors.cardBorder, width: 1.2),
+        boxShadow: [
+          BoxShadow(
+            color: KostkuColors.espressoBrown.withValues(alpha: 0.06),
+            blurRadius: 18,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: iconBackground,
+            ),
+            child: Icon(icon, color: iconColor, size: 24),
+          ),
+          const SizedBox(height: 14),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: KostkuColors.espressoBrown,
+              fontSize: 17,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: KostkuColors.secondaryText,
+              fontSize: 13,
+              height: 1.45,
+            ),
+          ),
+          const SizedBox(height: 18),
+          if (isSecondaryButton)
+            SizedBox(
+              width: double.infinity,
+              height: 48,
+              child: ElevatedButton(
+                onPressed: onPressed,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: KostkuColors.softCreamInput,
+                  foregroundColor: KostkuColors.espressoBrown,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(28),
+                    side: const BorderSide(color: KostkuColors.cardBorder),
+                  ),
+                ),
+                child: Text(
+                  buttonLabel,
+                  style: const TextStyle(
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            )
+          else
+            KostkuPrimaryButton(
+              label: buttonLabel,
+              onPressed: onPressed,
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Menampilkan popup status Kostku di tengah layar dengan GetX dialog.
+Future<void> showKostkuStatusDialog({
+  required IconData icon,
+  required Color iconColor,
+  required Color iconBackground,
+  required String title,
+  required String message,
+  required String buttonLabel,
+  required VoidCallback onConfirm,
+  bool isSecondaryButton = false,
+}) async {
+  if (Get.key.currentContext == null) {
+    onConfirm();
+    return;
+  }
+
+  await Get.dialog<void>(
+    Dialog(
+      backgroundColor: Colors.transparent,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 380),
+        child: KostkuStatusCard(
+          icon: icon,
+          iconColor: iconColor,
+          iconBackground: iconBackground,
+          title: title,
+          message: message,
+          buttonLabel: buttonLabel,
+          isSecondaryButton: isSecondaryButton,
+          onPressed: () {
+            if (Get.isDialogOpen ?? false) {
+              Get.back<void>();
+            }
+            onConfirm();
+          },
+        ),
+      ),
+    ),
+    barrierDismissible: false,
+  );
+}

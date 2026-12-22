@@ -75,7 +75,7 @@ class WelcomeController extends GetxController {
   }
 
   void goToRegister() {
-    Get.toNamed(AppRoutes.register);
+    Get.toNamed(AppRoutes.roleSelection);
   }
 
   @override

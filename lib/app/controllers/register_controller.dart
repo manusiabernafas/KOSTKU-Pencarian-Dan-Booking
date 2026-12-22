@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../models/kostku_role.dart';
 import '../routes/app_routes.dart';
 import '../widgets/kostku_auth_widgets.dart';
 import 'auth_controller.dart';
 
-/// Controller form RegisterView.
+/// Controller form RegisterView sesuai peran (Pencari Kost / Pemilik Kost).
 ///
 /// Akun test ReqRes API:
 /// - Email: `eve.holt@reqres.in`
@@ -12,15 +13,28 @@ import 'auth_controller.dart';
 class RegisterController extends GetxController {
   final formKey = GlobalKey<FormState>();
   final nameController = TextEditingController();
+  final propertyNameController = TextEditingController();
   final phoneController = TextEditingController();
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
 
+  final role = KostkuRole.user.obs;
   final obscurePassword = true.obs;
   final agreedToTerms = false.obs;
   final termsError = RxnString();
 
   AuthController get authController => Get.find<AuthController>();
+
+  bool get isAdmin => role.value == KostkuRole.admin;
+
+  @override
+  void onInit() {
+    super.onInit();
+    final args = Get.arguments;
+    if (args is Map && args['role'] is KostkuRole) {
+      role.value = args['role'] as KostkuRole;
+    }
+  }
 
   void togglePasswordVisibility() {
     obscurePassword.value = !obscurePassword.value;
@@ -35,7 +49,17 @@ class RegisterController extends GetxController {
 
   String? validateName(String? value) {
     if ((value?.trim() ?? '').isEmpty) {
-      return 'Nama lengkap wajib diisi';
+      return isAdmin
+          ? 'Nama pemilik / pengelola wajib diisi'
+          : 'Nama lengkap wajib diisi';
+    }
+    return null;
+  }
+
+  String? validatePropertyName(String? value) {
+    if (!isAdmin) return null;
+    if ((value?.trim() ?? '').isEmpty) {
+      return 'Nama properti kost wajib diisi';
     }
     return null;
   }
@@ -80,8 +104,9 @@ class RegisterController extends GetxController {
 
     final isFormValid = formKey.currentState?.validate() ?? false;
     if (!agreedToTerms.value) {
-      termsError.value =
-          'Anda harus menyetujui Syarat & Ketentuan serta Kebijakan Privasi Kostku.';
+      termsError.value = isAdmin
+          ? 'Anda harus menyetujui Syarat & Ketentuan Mitra Pemilik KostKu.'
+          : 'Anda harus menyetujui Syarat & Ketentuan serta Kebijakan Privasi Kostku.';
     }
 
     if (!isFormValid || !agreedToTerms.value) {
@@ -93,13 +118,26 @@ class RegisterController extends GetxController {
       phone: phoneController.text,
       email: emailController.text,
       password: passwordController.text,
+      role: role.value,
+      property: isAdmin ? propertyNameController.text : null,
     );
 
     if (success) {
-      Get.offAllNamed(AppRoutes.home);
-      showKostkuSuccessSnackbar(
-        title: 'Pendaftaran Berhasil',
-        message: 'Akun Kostku Anda berhasil dibuat.',
+      await showKostkuStatusDialog(
+        icon: Icons.person_add_alt_1_outlined,
+        iconColor: const Color(0xFF237A4B),
+        iconBackground: const Color(0xFFE5F3EA),
+        title: 'Registrasi Berhasil',
+        message:
+            'Akun KostKu berhasil dibuat. Kamu siap mencari atau mengelola kost impian.',
+        buttonLabel: 'Mulai Sekarang',
+        onConfirm: () {
+          Get.offAllNamed(AppRoutes.home);
+          showKostkuSuccessSnackbar(
+            title: 'Pendaftaran Berhasil',
+            message: 'Akun KostKu Anda berhasil dibuat.',
+          );
+        },
       );
     }
   }
@@ -107,6 +145,7 @@ class RegisterController extends GetxController {
   @override
   void onClose() {
     nameController.dispose();
+    propertyNameController.dispose();
     phoneController.dispose();
     emailController.dispose();
     passwordController.dispose();

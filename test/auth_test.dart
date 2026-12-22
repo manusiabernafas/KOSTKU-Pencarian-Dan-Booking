@@ -12,9 +12,12 @@ import 'package:get_nav_app/app/routes/app_pages.dart';
 import 'package:get_nav_app/app/routes/app_routes.dart';
 import 'package:get_nav_app/app/services/auth_service.dart';
 import 'package:get_nav_app/app/theme/kostku_theme.dart';
+import 'package:get_nav_app/app/views/forgot_password_view.dart';
 import 'package:get_nav_app/app/views/home_view.dart';
 import 'package:get_nav_app/app/views/login_view.dart';
+import 'package:get_nav_app/app/views/notification_states_view.dart';
 import 'package:get_nav_app/app/views/register_view.dart';
+import 'package:get_nav_app/app/views/role_selection_view.dart';
 import 'package:get_nav_app/app/views/splash_view.dart';
 import 'package:get_nav_app/app/views/welcome_view.dart';
 import 'package:http/http.dart' as http;
@@ -181,6 +184,11 @@ void main() {
           binding: WelcomeBinding(),
         ),
         GetPage(
+          name: AppRoutes.roleSelection,
+          page: () => const RoleSelectionView(),
+          binding: RoleSelectionBinding(),
+        ),
+        GetPage(
           name: AppRoutes.login,
           page: () => const LoginView(),
           binding: LoginBinding(),
@@ -191,8 +199,18 @@ void main() {
           binding: RegisterBinding(),
         ),
         GetPage(
+          name: AppRoutes.forgotPassword,
+          page: () => const ForgotPasswordView(),
+          binding: ForgotPasswordBinding(),
+        ),
+        GetPage(
           name: AppRoutes.home,
           page: () => const HomeView(),
+          middlewares: [AuthMiddleware()],
+        ),
+        GetPage(
+          name: AppRoutes.notifications,
+          page: () => const NotificationStatesView(),
           middlewares: [AuthMiddleware()],
         ),
       ];
@@ -263,7 +281,8 @@ void main() {
       expect(find.text('Selamat Datang Kembali'), findsOneWidget);
     });
 
-    testWidgets('Login gagal menampilkan pesan error dan Daftar ke RegisterView',
+    testWidgets(
+        'Login gagal menampilkan popup Login Gagal dan Daftar Sekarang ke Pilih Peran',
         (tester) async {
       final client = MockClient((_) async {
         return http.Response(jsonEncode({'error': 'user not found'}), 400);
@@ -294,16 +313,34 @@ void main() {
       await tester.tap(find.text('Masuk Sekarang'));
       await tester.pumpAndSettle();
 
+      expect(find.text('Login Gagal'), findsOneWidget);
+      expect(find.text('Coba Lagi'), findsOneWidget);
+      await tester.tap(find.text('Coba Lagi'));
+      await tester.pumpAndSettle();
+
       expect(find.textContaining('Akun tidak ditemukan'), findsOneWidget);
 
       await tester.ensureVisible(find.text('Daftar Sekarang'));
       await tester.tap(find.text('Daftar Sekarang'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Buat Akun Kostku'), findsOneWidget);
+      expect(find.text('Pilih Peran Anda'), findsOneWidget);
+      expect(find.text('Langkah 1 dari 2'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Pemilik Kost (Admin)'));
+      await tester.tap(find.text('Pemilik Kost (Admin)'));
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.text('Lanjut Daftar Pemilik Kost →'));
+      await tester.tap(find.text('Lanjut Daftar Pemilik Kost →'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Daftar Pemilik Kost'), findsOneWidget);
+      expect(find.text('Nama Properti Kost'), findsOneWidget);
     });
 
-    testWidgets('Register berhasil dan Logout kembali ke LoginView',
+    testWidgets(
+        'Register berhasil menampilkan popup Registrasi Berhasil dan Logout kembali ke LoginView',
         (tester) async {
       final client = MockClient((_) async {
         return http.Response(
@@ -343,6 +380,12 @@ void main() {
 
       await tester.ensureVisible(find.text('Daftar Sekarang'));
       await tester.tap(find.text('Daftar Sekarang'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Registrasi Berhasil'), findsOneWidget);
+      expect(find.text('Mulai Sekarang'), findsOneWidget);
+
+      await tester.tap(find.text('Mulai Sekarang'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
 
@@ -352,13 +395,15 @@ void main() {
       expect(find.text('Selamat Datang'), findsOneWidget);
       expect(find.text('Nadia Kusuma'), findsOneWidget);
 
+      await tester.ensureVisible(find.text('Logout'));
       await tester.tap(find.text('Logout'));
       await tester.pumpAndSettle();
 
       expect(find.text('Selamat Datang Kembali'), findsOneWidget);
     });
 
-    testWidgets('Login berhasil menampilkan notifikasi dan masuk ke HomeView',
+    testWidgets(
+        'Login berhasil menampilkan popup & notifikasi lalu masuk ke HomeView dan Popup & Notifikasi',
         (tester) async {
       final client = MockClient((_) async {
         return http.Response(jsonEncode({'token': 'login-token'}), 200);
@@ -385,16 +430,62 @@ void main() {
         find.byType(TextFormField).at(1),
         'cityslicka',
       );
+      await tester.ensureVisible(find.text('Pemilik'));
+      await tester.tap(find.text('Pemilik'));
+      await tester.pumpAndSettle();
+
       await tester.ensureVisible(find.text('Masuk Sekarang'));
       await tester.tap(find.text('Masuk Sekarang'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Login Berhasil'), findsOneWidget);
+      expect(find.text('Lanjutkan ke Beranda'), findsOneWidget);
+
+      await tester.tap(find.text('Lanjutkan ke Beranda'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
 
-      expect(find.text('Login Berhasil'), findsOneWidget);
       expect(find.text('Selamat datang kembali di Kostku!'), findsOneWidget);
 
       await tester.pumpAndSettle(const Duration(seconds: 4));
       expect(find.text('Selamat Datang'), findsOneWidget);
+      expect(find.text('Pemilik Kost (Admin)'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Popup & Notifikasi'));
+      await tester.tap(find.text('Popup & Notifikasi'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('4 Status'), findsOneWidget);
+      expect(find.text('Booking Berhasil Diajukan'), findsOneWidget);
+    });
+
+    testWidgets('Lupa Kata Sandi menampilkan popup Kode OTP Terkirim',
+        (tester) async {
+      Get.put<AuthController>(AuthController(), permanent: true);
+
+      await tester.pumpWidget(
+        GetMaterialApp(
+          theme: KostkuTheme.lightTheme,
+          initialRoute: AppRoutes.login,
+          getPages: buildTestPages(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Lupa Kata Sandi?'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Lupa Kata Sandi?'), findsOneWidget);
+      await tester.enterText(find.byType(TextFormField).first, 'nadia@kostku.id');
+      await tester.ensureVisible(find.text('Kirim Kode OTP'));
+      await tester.tap(find.text('Kirim Kode OTP'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Kode OTP Terkirim'), findsOneWidget);
+      await tester.tap(find.text('Kembali ke Masuk Akun'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Selamat Datang Kembali'), findsOneWidget);
     });
   });
 }

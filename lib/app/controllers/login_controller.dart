@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../models/kostku_role.dart';
 import '../routes/app_routes.dart';
+import '../theme/kostku_theme.dart';
 import '../widgets/kostku_auth_widgets.dart';
 import 'auth_controller.dart';
 
@@ -15,11 +17,16 @@ class LoginController extends GetxController {
   final passwordController = TextEditingController();
 
   final obscurePassword = true.obs;
+  final selectedRole = KostkuRole.user.obs;
 
   AuthController get authController => Get.find<AuthController>();
 
   void togglePasswordVisibility() {
     obscurePassword.value = !obscurePassword.value;
+  }
+
+  void selectRole(KostkuRole role) {
+    selectedRole.value = role;
   }
 
   String? validateEmail(String? value) {
@@ -51,13 +58,38 @@ class LoginController extends GetxController {
     final success = await authController.login(
       email: emailController.text,
       password: passwordController.text,
+      role: selectedRole.value,
     );
 
     if (success) {
-      Get.offAllNamed(AppRoutes.home);
-      showKostkuSuccessSnackbar(
+      await showKostkuStatusDialog(
+        icon: Icons.check_circle_outline_rounded,
+        iconColor: const Color(0xFF237A4B),
+        iconBackground: const Color(0xFFE5F3EA),
         title: 'Login Berhasil',
-        message: 'Selamat datang kembali di Kostku!',
+        message:
+            'Selamat datang kembali di KostKu.\nMengarahkan ke beranda sesuai role akunmu.',
+        buttonLabel: 'Lanjutkan ke Beranda',
+        onConfirm: () {
+          Get.offAllNamed(AppRoutes.home);
+          showKostkuSuccessSnackbar(
+            title: 'Login Berhasil',
+            message: 'Selamat datang kembali di Kostku!',
+          );
+        },
+      );
+    } else {
+      final errMsg = authController.errorMessage.value ??
+          'Email atau kata sandi tidak sesuai.\nSilakan periksa kembali data masukmu.';
+      await showKostkuStatusDialog(
+        icon: Icons.error_outline_rounded,
+        iconColor: KostkuColors.errorText,
+        iconBackground: KostkuColors.errorBackground,
+        title: 'Login Gagal',
+        message: errMsg,
+        buttonLabel: 'Coba Lagi',
+        isSecondaryButton: true,
+        onConfirm: () {},
       );
     }
   }
