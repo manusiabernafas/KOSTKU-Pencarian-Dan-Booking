@@ -9,6 +9,7 @@ import '../views/login_view.dart';
 import '../views/register_view.dart';
 import '../views/settings_view.dart';
 import '../views/splash_view.dart';
+import '../views/welcome_view.dart';
 import 'app_routes.dart';
 
 class AppPages {
@@ -17,6 +18,12 @@ class AppPages {
       name: AppRoutes.splash,
       page: () => const SplashView(),
       binding: SplashBinding(),
+    ),
+    GetPage(
+      name: AppRoutes.welcome,
+      page: () => const WelcomeView(),
+      binding: WelcomeBinding(),
+      transition: Transition.fadeIn,
     ),
     GetPage(
       name: AppRoutes.login,

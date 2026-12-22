@@ -16,6 +16,7 @@ import 'package:get_nav_app/app/views/home_view.dart';
 import 'package:get_nav_app/app/views/login_view.dart';
 import 'package:get_nav_app/app/views/register_view.dart';
 import 'package:get_nav_app/app/views/splash_view.dart';
+import 'package:get_nav_app/app/views/welcome_view.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
@@ -175,6 +176,11 @@ void main() {
           }),
         ),
         GetPage(
+          name: AppRoutes.welcome,
+          page: () => const WelcomeView(),
+          binding: WelcomeBinding(),
+        ),
+        GetPage(
           name: AppRoutes.login,
           page: () => const LoginView(),
           binding: LoginBinding(),
@@ -192,7 +198,8 @@ void main() {
       ];
     }
 
-    testWidgets('SplashView mengarahkan ke LoginView bila token kosong',
+    testWidgets(
+        'SplashView mengarahkan ke WelcomeView bila token kosong lalu Masuk ke LoginView',
         (tester) async {
       Get.put<AuthController>(AuthController(), permanent: true);
 
@@ -207,7 +214,14 @@ void main() {
       expect(find.text('Temukan Kost Impianmu'), findsOneWidget);
       await tester.pumpAndSettle();
 
-      expect(find.text('Masuk ke Kostku'), findsOneWidget);
+      expect(find.text('Selamat Datang\ndi KostKu'), findsOneWidget);
+      expect(find.text('Daftar Sekarang'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Masuk'));
+      await tester.tap(find.text('Masuk'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Selamat Datang Kembali'), findsOneWidget);
       expect(find.text('Masuk Sekarang'), findsOneWidget);
     });
 
@@ -246,7 +260,7 @@ void main() {
       );
 
       await tester.pumpAndSettle();
-      expect(find.text('Masuk ke Kostku'), findsOneWidget);
+      expect(find.text('Selamat Datang Kembali'), findsOneWidget);
     });
 
     testWidgets('Login gagal menampilkan pesan error dan Daftar ke RegisterView',
@@ -276,13 +290,14 @@ void main() {
         find.byType(TextFormField).at(1),
         'password123',
       );
+      await tester.ensureVisible(find.text('Masuk Sekarang'));
       await tester.tap(find.text('Masuk Sekarang'));
       await tester.pumpAndSettle();
 
       expect(find.textContaining('Akun tidak ditemukan'), findsOneWidget);
 
-      await tester.ensureVisible(find.text('Daftar'));
-      await tester.tap(find.text('Daftar'));
+      await tester.ensureVisible(find.text('Daftar Sekarang'));
+      await tester.tap(find.text('Daftar Sekarang'));
       await tester.pumpAndSettle();
 
       expect(find.text('Buat Akun Kostku'), findsOneWidget);
@@ -340,7 +355,7 @@ void main() {
       await tester.tap(find.text('Logout'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Masuk ke Kostku'), findsOneWidget);
+      expect(find.text('Selamat Datang Kembali'), findsOneWidget);
     });
 
     testWidgets('Login berhasil menampilkan notifikasi dan masuk ke HomeView',
@@ -370,6 +385,7 @@ void main() {
         find.byType(TextFormField).at(1),
         'cityslicka',
       );
+      await tester.ensureVisible(find.text('Masuk Sekarang'));
       await tester.tap(find.text('Masuk Sekarang'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));

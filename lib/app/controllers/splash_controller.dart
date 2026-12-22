@@ -27,7 +27,7 @@ class SplashController extends GetxController {
     if (hasToken) {
       Get.offAllNamed(AppRoutes.home);
     } else {
-      Get.offAllNamed(AppRoutes.login);
+      Get.offAllNamed(AppRoutes.welcome);
     }
   }
 }
