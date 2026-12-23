@@ -1,3 +1,5 @@
+![Vps ya](https://raw.githubusercontent.com/manusiabernafas/KOSTKU-Pencarian-Dan-Booking/main/Vps%20ya.png)
+
 <p align="center">
   <img src="./Logo.jpeg" alt="Logo KOSTKU" width="240" />
 </p>
@@ -5,7 +7,7 @@
 # KOSTKU-Pencarian-Dan-Booking
 
 ![Alur Kita](https://raw.githubusercontent.com/manusiabernafas/KOSTKU-Pencarian-Dan-Booking/main/Alurkita.png)
-![Vps ya](https://raw.githubusercontent.com/manusiabernafas/KOSTKU-Pencarian-Dan-Booking/main/Vps%20ya.png)
+
 Short Story
 
 <img src="https://raw.githubusercontent.com/manusiabernafas/KOSTKU-Pencarian-Dan-Booking/refs/heads/main/Story%20Telling.jfif" alt="Story Telling KostKu" width="1080" height="720" />
