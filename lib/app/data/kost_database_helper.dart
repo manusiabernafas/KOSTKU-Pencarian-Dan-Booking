@@ -401,15 +401,27 @@ class KostDatabaseHelper {
   // CRUD Tabel `users` (Akun Lokal untuk Semua Email)
   // ---------------------------------------------------------------------------
 
+  static int _mul32(int a, int b) {
+    final aLow = a & 0xffff;
+    final aHigh = (a >> 16) & 0xffff;
+    final bLow = b & 0xffff;
+    final bHigh = (b >> 16) & 0xffff;
+    final low = aLow * bLow;
+    final mid = (aLow * bHigh + aHigh * bLow) & 0xffff;
+    return (low + (mid << 16)) & 0xffffffff;
+  }
+
   static String hashPassword(String password) {
-    // FNV-1a 64-bit berlapis sederhana agar password tidak tersimpan plaintext.
-    var hash = 0xcbf29ce484222325;
+    // Hash 32-bit ganda yang aman di Dart VM maupun JavaScript (Flutter Web).
+    var h1 = 0x811c9dc5;
+    var h2 = 0x9e3779b9;
     final bytes = utf8.encode('kostku_salt_2026:$password');
     for (final b in bytes) {
-      hash ^= b;
-      hash = (hash * 0x100000001b3) & 0x7fffffffffffffff;
+      h1 = _mul32(h1 ^ b, 0x01000193);
+      h2 = _mul32(h2 ^ (b + 31), 0x85ebca6b);
     }
-    return hash.toRadixString(16).padLeft(16, '0');
+    return h1.toRadixString(16).padLeft(8, '0') +
+        h2.toRadixString(16).padLeft(8, '0');
   }
 
   Future<Map<String, Object?>?> findUserByEmail(String email) async {
