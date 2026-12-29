@@ -98,6 +98,8 @@ class KostBookingRecord {
 /// Helper SQLite lokal KostKu dengan tabel `kost`, `favorites`, `bookings`,
 /// dan `users`, serta migrasi skema `onUpgrade` hingga versi 3.
 class KostDatabaseHelper {
+  static final KostDatabaseHelper shared = KostDatabaseHelper();
+
   static const String databaseName = 'kostku_local.db';
   static const int databaseVersion = 3;
 

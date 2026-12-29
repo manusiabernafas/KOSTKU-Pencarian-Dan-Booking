@@ -25,7 +25,7 @@ class KostController extends GetxController {
     this.enableLocalStorage = true,
   })  : locationService = locationService ?? LocationService(),
         databaseHelper = databaseHelper ??
-            (enableLocalStorage ? KostDatabaseHelper() : null);
+            (enableLocalStorage ? KostDatabaseHelper.shared : null);
 
   final searchController = TextEditingController();
   final searchQuery = ''.obs;

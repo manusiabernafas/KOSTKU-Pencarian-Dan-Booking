@@ -34,7 +34,7 @@ class AuthController extends GetxController {
       return Get.find<KostController>().databaseHelper;
     }
     if (Get.testMode) return null;
-    return KostDatabaseHelper();
+    return KostDatabaseHelper.shared;
   }
 
   final token = RxnString();

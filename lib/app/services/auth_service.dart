@@ -150,7 +150,7 @@ class AuthService {
 
     final normalized = rawError.toLowerCase();
     if (normalized.contains('user not found')) {
-      return 'Akun tidak ditemukan. Gunakan akun terdaftar (contoh: eve.holt@reqres.in).';
+      return "Akun tidak ditemukan. Silakan daftar lewat 'Daftar Sekarang' dengan email Anda, atau gunakan akun demo (eve.holt@reqres.in).";
     }
     if (normalized.contains('only defined users succeed registration')) {
       return 'Registrasi demo ReqRes hanya menerima email terdaftar (contoh: eve.holt@reqres.in).';
