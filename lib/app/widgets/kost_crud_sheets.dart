@@ -4,6 +4,7 @@ import '../controllers/kost_controller.dart';
 import '../models/kost_model.dart';
 import '../services/image_picker_service.dart';
 import '../theme/kostku_theme.dart';
+import '../views/live_camera_view.dart';
 import 'kost_image_view.dart';
 
 /// Bottom sheet form Create & Update data Kost ke SQLite.
@@ -130,7 +131,17 @@ class _KostFormSheetState extends State<_KostFormSheet> {
       _imageError = null;
     });
 
-    final result = await _imagePickerService.pickImage(source);
+    final PickedImageResult result;
+    if (source == ImageSource.camera && widget.imagePickerService == null) {
+      final captured = await Navigator.of(context).push<PickedImageResult>(
+        MaterialPageRoute(builder: (_) => const LiveCameraView()),
+      );
+      result = captured ??
+          const PickedImageResult(status: PickImageStatus.cancelled);
+    } else {
+      result = await _imagePickerService.pickImage(source);
+    }
+
     if (!mounted) return;
 
     setState(() {
