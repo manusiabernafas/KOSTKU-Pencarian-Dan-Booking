@@ -1,70 +1,31 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
+import '../data/kost_database_helper.dart';
 import '../models/kost_model.dart';
 import '../services/location_service.dart';
 import '../theme/kostku_theme.dart';
 import '../widgets/kostku_auth_widgets.dart';
 
-class KostBookingRecord {
-  final String kostId;
-  final String kostName;
-  final String area;
-  final int pricePerMonth;
-  final String imageAsset;
-  final String status;
-  final String createdAt;
-
-  const KostBookingRecord({
-    required this.kostId,
-    required this.kostName,
-    required this.area,
-    required this.pricePerMonth,
-    required this.imageAsset,
-    required this.status,
-    required this.createdAt,
-  });
-
-  Map<String, dynamic> toJson() => {
-        'kostId': kostId,
-        'kostName': kostName,
-        'area': area,
-        'pricePerMonth': pricePerMonth,
-        'imageAsset': imageAsset,
-        'status': status,
-        'createdAt': createdAt,
-      };
-
-  factory KostBookingRecord.fromJson(Map<String, dynamic> json) {
-    return KostBookingRecord(
-      kostId: (json['kostId'] ?? '').toString(),
-      kostName: (json['kostName'] ?? '').toString(),
-      area: (json['area'] ?? '').toString(),
-      pricePerMonth: (json['pricePerMonth'] is int)
-          ? json['pricePerMonth'] as int
-          : int.tryParse('${json['pricePerMonth']}') ?? 0,
-      imageAsset: (json['imageAsset'] ?? 'assets/images/kost_room.jpg').toString(),
-      status: (json['status'] ?? 'Menunggu Konfirmasi').toString(),
-      createdAt: (json['createdAt'] ?? '').toString(),
-    );
-  }
-}
+export '../data/kost_database_helper.dart'
+    show KostBookingRecord, KostDatabaseHelper;
 
 class KostController extends GetxController {
   static const double minAllowedPrice = 500000;
   static const double maxAllowedPrice = 3000000;
-  static const String _favoritesKey = 'kostku_favorite_ids';
-  static const String _bookingsKey = 'kostku_bookings';
 
   final LocationService locationService;
+  final KostDatabaseHelper? databaseHelper;
   final bool autoFetchLocation;
   final bool enableLocalStorage;
 
   KostController({
     LocationService? locationService,
+    KostDatabaseHelper? databaseHelper,
     this.autoFetchLocation = true,
     this.enableLocalStorage = true,
-  }) : locationService = locationService ?? LocationService();
+  })  : locationService = locationService ?? LocationService(),
+        databaseHelper = databaseHelper ??
+            (enableLocalStorage ? KostDatabaseHelper() : null);
 
   final searchController = TextEditingController();
   final searchQuery = ''.obs;
@@ -74,8 +35,10 @@ class KostController extends GetxController {
   final maxPrice = maxAllowedPrice.obs;
   final selectedFacilities = <String>{}.obs;
 
+  final allKosts = <KostModel>[...kSurabayaKostList].obs;
   final favoriteIds = <String>{}.obs;
   final bookings = <KostBookingRecord>[].obs;
+  final isDbReady = false.obs;
   final currentTab = 0.obs;
   final selectedMapKostId = kSurabayaKostList.first.id.obs;
 
@@ -87,58 +50,42 @@ class KostController extends GetxController {
   final locationMessage = RxnString();
   final isFromGps = false.obs;
 
-  GetStorage? get _box {
-    if (!enableLocalStorage) return null;
-    try {
-      return GetStorage();
-    } catch (_) {
-      return null;
-    }
-  }
-
   @override
   void onInit() {
     super.onInit();
-    _loadLocalData();
+    loadAllFromDatabase();
     if (autoFetchLocation) {
       detectLocation();
     }
   }
 
-  void _loadLocalData() {
-    try {
-      final box = _box;
-      if (box == null) return;
-      final storedFavs = box.read<List<dynamic>>(_favoritesKey);
-      if (storedFavs != null) {
-        favoriteIds.assignAll(storedFavs.map((e) => e.toString()));
-      }
-      final storedBookings = box.read<List<dynamic>>(_bookingsKey);
-      if (storedBookings != null) {
-        bookings.assignAll(
-          storedBookings
-              .whereType<Map>()
-              .map((e) => KostBookingRecord.fromJson(Map<String, dynamic>.from(e))),
-        );
-      }
-    } catch (_) {
-      // Aman diabaikan jika GetStorage belum diinisialisasi saat test.
+  /// Memuat data kost, favorit, dan booking secara permanen dari SQLite.
+  Future<void> loadAllFromDatabase() async {
+    final db = databaseHelper;
+    if (db == null) {
+      isDbReady.value = true;
+      return;
     }
-  }
 
-  void _saveFavorites() {
     try {
-      _box?.write(_favoritesKey, favoriteIds.toList());
-    } catch (_) {}
-  }
+      await db.seedDefaultKostsIfEmpty();
+      final loadedKosts = await db.getAllKosts();
+      final loadedFavorites = await db.getFavoriteIds();
+      final loadedBookings = await db.getBookings();
 
-  void _saveBookings() {
-    try {
-      _box?.write(
-        _bookingsKey,
-        bookings.map((e) => e.toJson()).toList(),
-      );
-    } catch (_) {}
+      if (loadedKosts.isNotEmpty) {
+        allKosts.assignAll(loadedKosts);
+        if (!loadedKosts.any((k) => k.id == selectedMapKostId.value)) {
+          selectedMapKostId.value = loadedKosts.first.id;
+        }
+      }
+      favoriteIds.assignAll(loadedFavorites);
+      bookings.assignAll(loadedBookings);
+      isDbReady.value = true;
+    } catch (_) {
+      // Tetap gunakan daftar in-memory bila SQLite gagal dibuka.
+      isDbReady.value = true;
+    }
   }
 
   /// Mendeteksi lokasi GPS perangkat, menangani status izin dengan aman,
@@ -156,7 +103,6 @@ class KostController extends GetxController {
     locationMessage.value = result.message;
     isFromGps.value = result.isFromGps;
 
-    // Pilih kost terdekat secara otomatis di peta saat GPS berhasil didapat.
     if (result.isFromGps && filteredKosts.isNotEmpty) {
       selectedMapKostId.value = filteredKosts.first.id;
     }
@@ -290,7 +236,7 @@ class KostController extends GetxController {
 
   List<KostModel> get filteredKosts {
     final query = searchQuery.value.trim().toLowerCase();
-    final filtered = kSurabayaKostList.where((kost) {
+    final filtered = allKosts.where((kost) {
       if (selectedType.value != KostType.semua &&
           kost.type != selectedType.value) {
         return false;
@@ -299,7 +245,8 @@ class KostController extends GetxController {
         return false;
       }
       if (kost.pricePerMonth < minPrice.value ||
-          kost.pricePerMonth > maxPrice.value) {
+          (maxPrice.value < maxAllowedPrice &&
+              kost.pricePerMonth > maxPrice.value)) {
         return false;
       }
       if (selectedFacilities.isNotEmpty &&
@@ -323,12 +270,12 @@ class KostController extends GetxController {
     return filtered;
   }
 
-  List<KostModel> get favoriteKosts => kSurabayaKostList
-      .where((kost) => favoriteIds.contains(kost.id))
-      .toList();
+  List<KostModel> get favoriteKosts =>
+      allKosts.where((kost) => favoriteIds.contains(kost.id)).toList();
 
   KostModel get selectedMapKost {
-    final list = filteredKosts.isNotEmpty ? filteredKosts : kSurabayaKostList;
+    final list = filteredKosts.isNotEmpty ? filteredKosts : allKosts;
+    if (list.isEmpty) return kSurabayaKostList.first;
     return list.firstWhere(
       (k) => k.id == selectedMapKostId.value,
       orElse: () => list.first,
@@ -419,13 +366,60 @@ class KostController extends GetxController {
     searchController.clear();
   }
 
-  void toggleFavorite(String kostId) {
+  // ---------------------------------------------------------------------------
+  // CRUD Kost (SQLite `kost`)
+  // ---------------------------------------------------------------------------
+
+  Future<void> createKost(KostModel kost) async {
+    allKosts.insert(0, kost);
+    await databaseHelper?.insertKost(kost);
+    showKostkuSuccessSnackbar(
+      title: 'Kost Disimpan',
+      message: '${kost.name} berhasil ditambahkan ke database SQLite.',
+    );
+  }
+
+  Future<void> updateKost(KostModel kost) async {
+    final index = allKosts.indexWhere((k) => k.id == kost.id);
+    if (index >= 0) {
+      allKosts[index] = kost;
+      allKosts.refresh();
+    }
+    await databaseHelper?.updateKost(kost);
+    showKostkuSuccessSnackbar(
+      title: 'Kost Diperbarui',
+      message: 'Perubahan ${kost.name} tersimpan di database SQLite.',
+    );
+  }
+
+  Future<void> deleteKost(String kostId) async {
+    final target = allKosts.firstWhereOrNull((k) => k.id == kostId);
+    allKosts.removeWhere((k) => k.id == kostId);
+    favoriteIds.remove(kostId);
+    if (selectedMapKostId.value == kostId && allKosts.isNotEmpty) {
+      selectedMapKostId.value = allKosts.first.id;
+    }
+    await databaseHelper?.deleteKost(kostId);
+    showKostkuSuccessSnackbar(
+      title: 'Kost Dihapus',
+      message: target != null
+          ? '${target.name} telah dihapus dari database SQLite.'
+          : 'Data kost telah dihapus.',
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // CRUD Favorit (SQLite `favorites`)
+  // ---------------------------------------------------------------------------
+
+  Future<void> toggleFavorite(String kostId) async {
     if (favoriteIds.contains(kostId)) {
       favoriteIds.remove(kostId);
+      await databaseHelper?.removeFavorite(kostId);
     } else {
       favoriteIds.add(kostId);
+      await databaseHelper?.addFavorite(kostId);
     }
-    _saveFavorites();
   }
 
   bool isFavorite(String kostId) => favoriteIds.contains(kostId);
@@ -434,26 +428,75 @@ class KostController extends GetxController {
     selectedMapKostId.value = kostId;
   }
 
-  void bookKost(KostModel kost) {
+  // ---------------------------------------------------------------------------
+  // CRUD Booking (SQLite `bookings`)
+  // ---------------------------------------------------------------------------
+
+  Future<void> bookKost(
+    KostModel kost, {
+    String checkInDate = 'Segera',
+    int durationMonths = 1,
+    String notes = '',
+  }) async {
     final now = DateTime.now();
     final dateStr =
         '${now.day.toString().padLeft(2, '0')}/${now.month.toString().padLeft(2, '0')}/${now.year}';
-    bookings.insert(
-      0,
-      KostBookingRecord(
-        kostId: kost.id,
-        kostName: kost.name,
-        area: '${kost.area}, ${kost.cityRegion}',
-        pricePerMonth: kost.pricePerMonth,
-        imageAsset: kost.imageAsset,
-        status: 'Menunggu Konfirmasi Admin',
-        createdAt: dateStr,
-      ),
+    final draft = KostBookingRecord(
+      kostId: kost.id,
+      kostName: kost.name,
+      area: '${kost.area}, ${kost.cityRegion}',
+      pricePerMonth: kost.pricePerMonth,
+      imageAsset: kost.imageAsset,
+      status: 'Menunggu Konfirmasi Admin',
+      createdAt: dateStr,
+      checkInDate: checkInDate.trim().isEmpty ? 'Segera' : checkInDate.trim(),
+      durationMonths: durationMonths < 1 ? 1 : durationMonths,
+      notes: notes.trim(),
     );
-    _saveBookings();
+
+    final insertedId = await databaseHelper?.insertBooking(draft);
+    bookings.insert(0, draft.copyWith(id: insertedId));
     showKostkuSuccessSnackbar(
-      title: 'Booking Berhasil Diajukan',
-      message: '${kost.name} menunggu konfirmasi pemilik kost.',
+      title: 'Booking Disimpan ke SQLite',
+      message:
+          '${kost.name} ($durationMonths bulan) menunggu konfirmasi pemilik kost.',
+    );
+  }
+
+  Future<void> updateBooking(KostBookingRecord updated) async {
+    final index = bookings.indexWhere(
+      (b) => b.id != null && b.id == updated.id,
+    );
+    if (index >= 0) {
+      bookings[index] = updated;
+      bookings.refresh();
+    } else {
+      final fallbackIndex = bookings.indexWhere(
+        (b) =>
+            b.kostId == updated.kostId && b.createdAt == updated.createdAt,
+      );
+      if (fallbackIndex >= 0) {
+        bookings[fallbackIndex] = updated;
+        bookings.refresh();
+      }
+    }
+    await databaseHelper?.updateBooking(updated);
+    showKostkuSuccessSnackbar(
+      title: 'Pesanan Diperbarui',
+      message: 'Status pesanan ${updated.kostName}: ${updated.status}.',
+    );
+  }
+
+  Future<void> deleteBooking(KostBookingRecord record) async {
+    bookings.removeWhere(
+      (b) => record.id != null ? b.id == record.id : b == record,
+    );
+    if (record.id != null) {
+      await databaseHelper?.deleteBooking(record.id!);
+    }
+    showKostkuSuccessSnackbar(
+      title: 'Pesanan Dihapus',
+      message: 'Riwayat booking ${record.kostName} telah dihapus.',
     );
   }
 

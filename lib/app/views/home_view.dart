@@ -8,6 +8,7 @@ import '../routes/app_routes.dart';
 import '../services/location_service.dart';
 import '../theme/kostku_theme.dart';
 import '../widgets/kost_card.dart';
+import '../widgets/kost_crud_sheets.dart';
 import 'kost_filter_sheet.dart';
 
 class HomeView extends StatelessWidget {
@@ -23,24 +24,30 @@ class HomeView extends StatelessWidget {
     return Scaffold(
       backgroundColor: KostkuColors.warmCream,
       body: SafeArea(
-        child: Obx(() {
-          switch (kostController.currentTab.value) {
-            case 1:
-              return _FavoriteTab(controller: kostController);
-            case 2:
-              return _BookingTab(controller: kostController);
-            case 3:
-              return _ProfileTab(
-                authController: authController,
-                kostController: kostController,
-              );
-            default:
-              return _ExploreTab(
-                authController: authController,
-                kostController: kostController,
-              );
-          }
-        }),
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: Obx(() {
+              switch (kostController.currentTab.value) {
+                case 1:
+                  return _FavoriteTab(controller: kostController);
+                case 2:
+                  return _BookingTab(controller: kostController);
+                case 3:
+                  return _ProfileTab(
+                    authController: authController,
+                    kostController: kostController,
+                  );
+                default:
+                  return _ExploreTab(
+                    authController: authController,
+                    kostController: kostController,
+                  );
+              }
+            }),
+          ),
+        ),
       ),
       bottomNavigationBar: Obx(
         () => Container(
@@ -110,15 +117,15 @@ class _ExploreTab extends StatelessWidget {
       color: KostkuColors.espressoBrown,
       onRefresh: () => kostController.detectLocation(showFeedback: true),
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
+        padding: const EdgeInsets.fromLTRB(16, 10, 16, 20),
         children: [
           // Top greeting header
           Row(
             children: [
-              CircleAvatar(
-                radius: 22,
+              const CircleAvatar(
+                radius: 19,
                 backgroundColor: KostkuColors.softCreamInput,
-                backgroundImage: const AssetImage('assets/images/logo.jpeg'),
+                backgroundImage: AssetImage('assets/images/logo.jpeg'),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -193,27 +200,27 @@ class _ExploreTab extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 12),
           const Text(
             'Temukan Kost Impianmu',
             style: TextStyle(
               color: KostkuColors.espressoBrown,
-              fontSize: 25,
+              fontSize: 21,
               fontWeight: FontWeight.w800,
-              letterSpacing: -0.4,
+              letterSpacing: -0.3,
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 10),
 
           // Search + Filter button
           Row(
             children: [
               Expanded(
                 child: Container(
-                  height: 48,
+                  height: 42,
                   decoration: BoxDecoration(
                     color: KostkuColors.ivoryCard,
-                    borderRadius: BorderRadius.circular(26),
+                    borderRadius: BorderRadius.circular(24),
                     border: Border.all(color: KostkuColors.cardBorder),
                   ),
                   child: TextField(
@@ -221,26 +228,26 @@ class _ExploreTab extends StatelessWidget {
                     onChanged: kostController.updateSearchQuery,
                     style: const TextStyle(
                       color: KostkuColors.espressoBrown,
-                      fontSize: 13.5,
+                      fontSize: 13,
                     ),
                     decoration: const InputDecoration(
                       hintText: 'Cari nama kost atau lokasi...',
                       hintStyle: TextStyle(
                         color: KostkuColors.secondaryText,
-                        fontSize: 13,
+                        fontSize: 12.5,
                       ),
                       prefixIcon: Icon(
                         Icons.search_rounded,
                         color: KostkuColors.secondaryText,
-                        size: 20,
+                        size: 18,
                       ),
                       border: InputBorder.none,
-                      contentPadding: EdgeInsets.symmetric(vertical: 13),
+                      contentPadding: EdgeInsets.symmetric(vertical: 11),
                     ),
                   ),
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 8),
               Obx(() {
                 final count = kostController.activeFilterCount;
                 return Stack(
@@ -253,12 +260,12 @@ class _ExploreTab extends StatelessWidget {
                         customBorder: const CircleBorder(),
                         onTap: () => showKostFilterSheet(context, kostController),
                         child: const SizedBox(
-                          width: 48,
-                          height: 48,
+                          width: 42,
+                          height: 42,
                           child: Icon(
                             Icons.tune_rounded,
                             color: Colors.white,
-                            size: 21,
+                            size: 19,
                           ),
                         ),
                       ),
@@ -290,11 +297,11 @@ class _ExploreTab extends StatelessWidget {
               }),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 10),
 
           // Category chips
           SizedBox(
-            height: 36,
+            height: 32,
             child: Obx(() {
               final selectedType = kostController.selectedType.value;
               return ListView.separated(
@@ -314,8 +321,8 @@ class _ExploreTab extends StatelessWidget {
                       onTap: () => kostController.setType(type),
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 18,
-                          vertical: 7,
+                          horizontal: 14,
+                          vertical: 5,
                         ),
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(20),
@@ -332,7 +339,7 @@ class _ExploreTab extends StatelessWidget {
                               color: selected
                                   ? Colors.white
                                   : KostkuColors.secondaryText,
-                              fontSize: 12.5,
+                              fontSize: 12,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -344,7 +351,7 @@ class _ExploreTab extends StatelessWidget {
               );
             }),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
 
           // Dark espresso GPS Location Banner Card (opens Map View)
           Obx(() {
@@ -356,20 +363,20 @@ class _ExploreTab extends StatelessWidget {
 
             return Material(
               color: KostkuColors.espressoBrown,
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(20),
               child: InkWell(
-                borderRadius: BorderRadius.circular(24),
+                borderRadius: BorderRadius.circular(20),
                 onTap: () => Get.toNamed(AppRoutes.map),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 15,
+                    horizontal: 14,
+                    vertical: 11,
                   ),
                   child: Row(
                     children: [
                       Container(
-                        width: 44,
-                        height: 44,
+                        width: 38,
+                        height: 38,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           color: Colors.white.withValues(alpha: 0.14),
@@ -510,7 +517,7 @@ class _ExploreTab extends StatelessWidget {
             );
           }),
 
-          const SizedBox(height: 20),
+          const SizedBox(height: 14),
 
           // Section header
           Row(
@@ -519,11 +526,33 @@ class _ExploreTab extends StatelessWidget {
                 'Kost Rekomendasi',
                 style: TextStyle(
                   color: KostkuColors.espressoBrown,
-                  fontSize: 17.5,
+                  fontSize: 16,
                   fontWeight: FontWeight.w800,
                 ),
               ),
               const Spacer(),
+              TextButton.icon(
+                onPressed: () => showKostFormSheet(context, kostController),
+                style: TextButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  minimumSize: Size.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                icon: const Icon(
+                  Icons.add_circle_outline_rounded,
+                  size: 16,
+                  color: KostkuColors.caramelAccent,
+                ),
+                label: const Text(
+                  'Tambah',
+                  style: TextStyle(
+                    color: KostkuColors.caramelAccent,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 6),
               TextButton(
                 onPressed: () {
                   if (kostController.activeFilterCount > 0 ||
@@ -545,7 +574,7 @@ class _ExploreTab extends StatelessWidget {
                         : 'Lihat peta',
                     style: const TextStyle(
                       color: KostkuColors.secondaryText,
-                      fontSize: 12.5,
+                      fontSize: 12,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -553,7 +582,7 @@ class _ExploreTab extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
 
           // Kost recommendation list sorted by GPS distance
           Obx(() {
@@ -791,59 +820,122 @@ class _BookingTab extends StatelessWidget {
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(color: KostkuColors.cardBorder),
                     ),
-                    child: Row(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(14),
-                          child: Image.asset(
-                            record.imageAsset,
-                            width: 68,
-                            height: 68,
-                            fit: BoxFit.cover,
-                          ),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(14),
+                              child: Image.asset(
+                                record.imageAsset,
+                                width: 64,
+                                height: 64,
+                                fit: BoxFit.cover,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    record.kostName,
+                                    style: const TextStyle(
+                                      color: KostkuColors.espressoBrown,
+                                      fontSize: 14.5,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    '${record.area} • Masuk: ${record.checkInDate} (${record.durationMonths} bln)',
+                                    style: const TextStyle(
+                                      color: KostkuColors.secondaryText,
+                                      fontSize: 11.5,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    'Total: ${KostController.formatRupiah(record.totalPrice)}',
+                                    style: const TextStyle(
+                                      color: KostkuColors.espressoBrown,
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  if (record.notes.isNotEmpty) ...[
+                                    const SizedBox(height: 3),
+                                    Text(
+                                      'Catatan: ${record.notes}',
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        color: KostkuColors.secondaryText,
+                                        fontSize: 11,
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                record.kostName,
-                                style: const TextStyle(
-                                  color: KostkuColors.espressoBrown,
-                                  fontSize: 14.5,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                '${record.area} • ${record.createdAt}',
-                                style: const TextStyle(
-                                  color: KostkuColors.secondaryText,
-                                  fontSize: 11.5,
-                                ),
-                              ),
-                              const SizedBox(height: 6),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 9,
-                                  vertical: 3,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: KostkuColors.softCreamInput,
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: Text(
-                                  record.status,
-                                  style: const TextStyle(
-                                    color: KostkuColors.caramelAccent,
-                                    fontSize: 10.5,
-                                    fontWeight: FontWeight.w700,
+                        const SizedBox(height: 10),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Align(
+                                alignment: Alignment.centerLeft,
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 9,
+                                    vertical: 4,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: KostkuColors.softCreamInput,
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: Text(
+                                    record.status,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      color: KostkuColors.caramelAccent,
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.w700,
+                                    ),
                                   ),
                                 ),
                               ),
-                            ],
-                          ),
+                            ),
+                            const SizedBox(width: 8),
+                            IconButton(
+                              tooltip: 'Edit Pesanan',
+                              visualDensity: VisualDensity.compact,
+                              onPressed: () => showBookingFormSheet(
+                                context,
+                                controller,
+                                existing: record,
+                              ),
+                              icon: const Icon(
+                                Icons.edit_outlined,
+                                size: 18,
+                                color: KostkuColors.espressoBrown,
+                              ),
+                            ),
+                            IconButton(
+                              tooltip: 'Hapus Pesanan',
+                              visualDensity: VisualDensity.compact,
+                              onPressed: () => controller.deleteBooking(record),
+                              icon: const Icon(
+                                Icons.delete_outline_rounded,
+                                size: 18,
+                                color: KostkuColors.errorText,
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),

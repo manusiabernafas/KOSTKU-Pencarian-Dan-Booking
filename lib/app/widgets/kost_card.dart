@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import '../controllers/kost_controller.dart';
 import '../models/kost_model.dart';
 import '../theme/kostku_theme.dart';
+import 'kost_crud_sheets.dart';
 
 class KostCard extends StatelessWidget {
   final KostModel kost;
@@ -23,24 +24,24 @@ class KostCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 16),
+      margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
         color: KostkuColors.ivoryCard,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(color: KostkuColors.cardBorder, width: 1.1),
         boxShadow: [
           BoxShadow(
-            color: KostkuColors.espressoBrown.withValues(alpha: 0.05),
-            blurRadius: 14,
-            offset: const Offset(0, 6),
+            color: KostkuColors.espressoBrown.withValues(alpha: 0.04),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
       child: Material(
         color: Colors.transparent,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(20),
         child: InkWell(
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(20),
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.all(10),
@@ -50,9 +51,10 @@ class KostCard extends StatelessWidget {
                 Stack(
                   children: [
                     ClipRRect(
-                      borderRadius: BorderRadius.circular(16),
-                      child: AspectRatio(
-                        aspectRatio: 16 / 9.2,
+                      borderRadius: BorderRadius.circular(14),
+                      child: SizedBox(
+                        height: 145,
+                        width: double.infinity,
                         child: Image.asset(
                           kost.imageAsset,
                           width: double.infinity,
@@ -62,7 +64,7 @@ class KostCard extends StatelessWidget {
                             child: const Center(
                               child: Icon(
                                 Icons.home_rounded,
-                                size: 40,
+                                size: 36,
                                 color: KostkuColors.caramelAccent,
                               ),
                             ),
@@ -355,6 +357,34 @@ Future<void> showKostDetailSheet(
                             ),
                           ),
                           const Spacer(),
+                          IconButton(
+                            tooltip: 'Edit Kost',
+                            onPressed: () {
+                              Navigator.of(ctx).pop();
+                              showKostFormSheet(
+                                context,
+                                controller,
+                                existing: kost,
+                              );
+                            },
+                            icon: const Icon(
+                              Icons.edit_outlined,
+                              size: 20,
+                              color: KostkuColors.espressoBrown,
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: 'Hapus Kost',
+                            onPressed: () {
+                              Navigator.of(ctx).pop();
+                              controller.deleteKost(kost.id);
+                            },
+                            icon: const Icon(
+                              Icons.delete_outline_rounded,
+                              size: 20,
+                              color: KostkuColors.errorText,
+                            ),
+                          ),
                           Obx(() {
                             final fav = controller.isFavorite(kost.id);
                             return IconButton(
@@ -539,7 +569,11 @@ Future<void> showKostDetailSheet(
                             child: ElevatedButton(
                               onPressed: () {
                                 Navigator.of(ctx).pop();
-                                controller.bookKost(kost);
+                                showBookingFormSheet(
+                                  context,
+                                  controller,
+                                  kost: kost,
+                                );
                               },
                               child: const Text('Ajukan Booking'),
                             ),
