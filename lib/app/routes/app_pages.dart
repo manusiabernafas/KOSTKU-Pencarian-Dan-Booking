@@ -93,7 +93,7 @@ class AppPages {
     GetPage(
       name: AppRoutes.databaseInspector,
       page: () => const DatabaseInspectorView(),
-      middlewares: [AuthMiddleware()],
+      middlewares: [AuthMiddleware(), AdminMiddleware()],
       transition: Transition.rightToLeft,
     ),
   ];

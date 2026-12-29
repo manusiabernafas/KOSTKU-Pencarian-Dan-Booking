@@ -4,6 +4,7 @@ import '../controllers/auth_controller.dart';
 import '../controllers/kost_controller.dart';
 import '../controllers/settings_controller.dart';
 import '../models/kost_model.dart';
+import '../models/kostku_role.dart';
 import '../routes/app_routes.dart';
 import '../services/location_service.dart';
 import '../theme/kostku_theme.dart';
@@ -1086,23 +1087,36 @@ class _ProfileTab extends StatelessWidget {
                 trailing: const Icon(Icons.chevron_right_rounded),
                 onTap: () => Get.toNamed(AppRoutes.map),
               ),
-              const Divider(height: 1, color: KostkuColors.cardBorder),
-              ListTile(
-                leading: const Icon(
-                  Icons.storage_rounded,
-                  color: KostkuColors.caramelAccent,
-                ),
-                title: const Text(
-                  'Lihat Database SQLite',
-                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
-                ),
-                subtitle: const Text(
-                  'kostku_local.db • tabel kost, users, favorites, bookings',
-                  style: TextStyle(fontSize: 12),
-                ),
-                trailing: const Icon(Icons.chevron_right_rounded),
-                onTap: () => Get.toNamed(AppRoutes.databaseInspector),
-              ),
+              Obx(() {
+                if (authController.userRole.value != KostkuRole.admin) {
+                  return const SizedBox.shrink();
+                }
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Divider(height: 1, color: KostkuColors.cardBorder),
+                    ListTile(
+                      leading: const Icon(
+                        Icons.storage_rounded,
+                        color: KostkuColors.caramelAccent,
+                      ),
+                      title: const Text(
+                        'Lihat Database SQLite',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 14,
+                        ),
+                      ),
+                      subtitle: const Text(
+                        'kostku_local.db • tabel kost, users, favorites, bookings',
+                        style: TextStyle(fontSize: 12),
+                      ),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => Get.toNamed(AppRoutes.databaseInspector),
+                    ),
+                  ],
+                );
+              }),
               if (settingsController != null) ...[
                 const Divider(height: 1, color: KostkuColors.cardBorder),
                 Obx(

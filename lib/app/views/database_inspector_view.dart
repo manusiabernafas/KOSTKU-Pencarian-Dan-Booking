@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../controllers/auth_controller.dart';
 import '../controllers/kost_controller.dart';
+import '../models/kostku_role.dart';
 import '../theme/kostku_theme.dart';
 
 /// Layar inspeksi isi database SQLite lokal (`kostku_local.db`) langsung di aplikasi.
@@ -53,6 +55,55 @@ class _DatabaseInspectorViewState extends State<DatabaseInspectorView> {
 
   @override
   Widget build(BuildContext context) {
+    final isAdmin = Get.isRegistered<AuthController>() &&
+        Get.find<AuthController>().userRole.value == KostkuRole.admin;
+
+    if (!isAdmin) {
+      return Scaffold(
+        backgroundColor: KostkuColors.warmCream,
+        appBar: AppBar(title: const Text('Database SQLite KostKu')),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.lock_outline_rounded,
+                  size: 52,
+                  color: KostkuColors.caramelAccent,
+                ),
+                const SizedBox(height: 14),
+                const Text(
+                  'Akses Khusus Pemilik Kost (Admin)',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: KostkuColors.espressoBrown,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                const Text(
+                  'Menu Database SQLite hanya ditampilkan untuk akun dengan peran Pemilik Kost (Admin).',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: KostkuColors.secondaryText,
+                    fontSize: 13,
+                  ),
+                ),
+                const SizedBox(height: 18),
+                ElevatedButton(
+                  onPressed: () => Get.back<void>(),
+                  child: const Text('Kembali'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
     final rows = _tables[_selectedTable] ?? const [];
 
     return Scaffold(

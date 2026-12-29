@@ -6,7 +6,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:get_nav_app/app/controllers/auth_controller.dart';
 import 'package:get_nav_app/app/controllers/kost_controller.dart';
+import 'package:get_nav_app/app/middlewares/auth_middleware.dart';
 import 'package:get_nav_app/app/models/kost_model.dart';
+import 'package:get_nav_app/app/models/kostku_role.dart';
+import 'package:get_nav_app/app/routes/app_routes.dart';
 import 'package:get_nav_app/app/services/auth_service.dart';
 import 'package:get_nav_app/app/services/location_service.dart';
 import 'package:get_nav_app/app/theme/kostku_theme.dart';
@@ -371,6 +374,7 @@ void main() {
 
       final auth = AuthController();
       auth.token.value = 'test-token';
+      auth.userRole.value = KostkuRole.admin;
       Get.put<AuthController>(auth, permanent: true);
 
       final controller = KostController(
@@ -396,6 +400,48 @@ void main() {
       expect(find.text('Kost Gubeng Asri'), findsOneWidget);
 
       await tester.runAsync(() => dbHelper.close());
+    });
+
+    testWidgets(
+        'Menu Lihat Database SQLite hanya muncul untuk Admin dan diblokir untuk User',
+        (tester) async {
+      final auth = AuthController();
+      auth.token.value = 'test-token';
+      auth.userRole.value = KostkuRole.user;
+      Get.put<AuthController>(auth, permanent: true);
+
+      final controller = KostController(
+        locationService: _StubLocationService(),
+        autoFetchLocation: false,
+        enableLocalStorage: false,
+      );
+      Get.put<KostController>(controller, permanent: true);
+
+      // Verifikasi AdminMiddleware memblokir User biasa
+      final adminMiddleware = AdminMiddleware();
+      expect(
+        adminMiddleware.redirect(AppRoutes.databaseInspector)?.name,
+        AppRoutes.home,
+      );
+
+      await tester.pumpWidget(
+        GetMaterialApp(
+          theme: KostkuTheme.lightTheme,
+          home: const HomeView(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Buka tab Profil sebagai User biasa
+      await tester.tap(find.text('Profil'));
+      await tester.pumpAndSettle();
+      expect(find.text('Lihat Database SQLite'), findsNothing);
+
+      // Ubah peran menjadi Admin -> menu Database SQLite langsung muncul
+      auth.userRole.value = KostkuRole.admin;
+      await tester.pumpAndSettle();
+      expect(find.text('Lihat Database SQLite'), findsOneWidget);
+      expect(adminMiddleware.redirect(AppRoutes.databaseInspector), isNull);
     });
 
     test('Register dan login dengan email Gmail tersimpan di SQLite users',
