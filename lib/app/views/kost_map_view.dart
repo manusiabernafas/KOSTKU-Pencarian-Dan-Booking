@@ -74,8 +74,9 @@ class _KostMapViewState extends State<KostMapView> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.kostkuColors;
     return Scaffold(
-      backgroundColor: KostkuColors.warmCream,
+      backgroundColor: c.background,
       body: SafeArea(
         child: Column(
           children: [
@@ -195,30 +196,31 @@ class _MapTopHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.kostkuColors;
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-      decoration: const BoxDecoration(
-        color: KostkuColors.warmCream,
+      decoration: BoxDecoration(
+        color: c.background,
         border: Border(
-          bottom: BorderSide(color: KostkuColors.cardBorder),
+          bottom: BorderSide(color: c.border),
         ),
       ),
       child: Row(
         children: [
           Material(
-            color: KostkuColors.ivoryCard,
-            shape: const CircleBorder(
-              side: BorderSide(color: KostkuColors.cardBorder),
+            color: c.surface,
+            shape: CircleBorder(
+              side: BorderSide(color: c.border),
             ),
             child: InkWell(
               customBorder: const CircleBorder(),
               onTap: onBack,
-              child: const SizedBox(
+              child: SizedBox(
                 width: 40,
                 height: 40,
                 child: Icon(
                   Icons.arrow_back_rounded,
-                  color: KostkuColors.espressoBrown,
+                  color: c.primaryText,
                   size: 20,
                 ),
               ),
@@ -228,7 +230,7 @@ class _MapTopHeader extends StatelessWidget {
           Expanded(
             child: Obx(
               () => Material(
-                color: KostkuColors.ivoryCard,
+                color: c.surface,
                 borderRadius: BorderRadius.circular(24),
                 child: InkWell(
                   borderRadius: BorderRadius.circular(24),
@@ -238,7 +240,7 @@ class _MapTopHeader extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 14),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(24),
-                      border: Border.all(color: KostkuColors.cardBorder),
+                      border: Border.all(color: c.border),
                     ),
                     child: Row(
                       children: [
@@ -248,8 +250,8 @@ class _MapTopHeader extends StatelessWidget {
                               : Icons.location_on_rounded,
                           size: 17,
                           color: controller.isFromGps.value
-                              ? const Color(0xFF237A4B)
-                              : KostkuColors.caramelAccent,
+                              ? const Color(0xFF39A96B)
+                              : c.accent,
                         ),
                         const SizedBox(width: 8),
                         Expanded(
@@ -257,8 +259,8 @@ class _MapTopHeader extends StatelessWidget {
                             controller.locationShortLabel.value,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: KostkuColors.espressoBrown,
+                            style: TextStyle(
+                              color: c.primaryText,
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
                             ),
@@ -267,8 +269,8 @@ class _MapTopHeader extends StatelessWidget {
                         const SizedBox(width: 6),
                         Text(
                           '${controller.filteredKosts.length} kost',
-                          style: const TextStyle(
-                            color: KostkuColors.secondaryText,
+                          style: TextStyle(
+                            color: c.secondaryText,
                             fontSize: 11.5,
                             fontWeight: FontWeight.w600,
                           ),
@@ -284,19 +286,19 @@ class _MapTopHeader extends StatelessWidget {
           Tooltip(
             message: 'Fokus Area Kost Surabaya',
             child: Material(
-              color: KostkuColors.ivoryCard,
-              shape: const CircleBorder(
-                side: BorderSide(color: KostkuColors.cardBorder),
+              color: c.surface,
+              shape: CircleBorder(
+                side: BorderSide(color: c.border),
               ),
               child: InkWell(
                 customBorder: const CircleBorder(),
                 onTap: onCenterSurabaya,
-                child: const SizedBox(
+                child: SizedBox(
                   width: 40,
                   height: 40,
                   child: Icon(
                     Icons.map_outlined,
-                    color: KostkuColors.espressoBrown,
+                    color: c.primaryText,
                     size: 19,
                   ),
                 ),
@@ -310,17 +312,17 @@ class _MapTopHeader extends StatelessWidget {
               clipBehavior: Clip.none,
               children: [
                 Material(
-                  color: KostkuColors.espressoBrown,
+                  color: c.buttonBackground,
                   shape: const CircleBorder(),
                   child: InkWell(
                     customBorder: const CircleBorder(),
                     onTap: onOpenFilter,
-                    child: const SizedBox(
+                    child: SizedBox(
                       width: 40,
                       height: 40,
                       child: Icon(
                         Icons.tune_rounded,
-                        color: Colors.white,
+                        color: c.buttonForeground,
                         size: 19,
                       ),
                     ),
@@ -334,14 +336,16 @@ class _MapTopHeader extends StatelessWidget {
                       width: 17,
                       height: 17,
                       alignment: Alignment.center,
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: KostkuColors.caramelAccent,
+                        color: c.accent,
                       ),
                       child: Text(
                         '$count',
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: context.isDarkMode
+                              ? KostkuColors.espressoBrown
+                              : Colors.white,
                           fontSize: 9.5,
                           fontWeight: FontWeight.w800,
                         ),
@@ -378,6 +382,7 @@ class _InteractiveMapCanvas extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.kostkuColors;
     return Stack(
       children: [
         Positioned.fill(
@@ -397,7 +402,9 @@ class _InteractiveMapCanvas extends StatelessWidget {
                 initialZoom: 12.8,
                 minZoom: 10,
                 maxZoom: 18,
-                backgroundColor: const Color(0xFFF3ECE1),
+                backgroundColor: context.isDarkMode
+                    ? KostkuColors.darkBackground
+                    : const Color(0xFFF3ECE1),
               ),
               children: [
                 TileLayer(
@@ -460,13 +467,13 @@ class _InteractiveMapCanvas extends StatelessWidget {
                                 ),
                                 decoration: BoxDecoration(
                                   color: isSelected
-                                      ? KostkuColors.espressoBrown
-                                      : KostkuColors.ivoryCard,
+                                      ? c.buttonBackground
+                                      : c.surface,
                                   borderRadius: BorderRadius.circular(14),
                                   border: Border.all(
                                     color: isSelected
-                                        ? KostkuColors.espressoBrown
-                                        : KostkuColors.cardBorder,
+                                        ? c.buttonBackground
+                                        : c.border,
                                     width: 1.2,
                                   ),
                                   boxShadow: [
@@ -483,8 +490,8 @@ class _InteractiveMapCanvas extends StatelessWidget {
                                   maxLines: 1,
                                   style: TextStyle(
                                     color: isSelected
-                                        ? Colors.white
-                                        : KostkuColors.espressoBrown,
+                                        ? c.buttonForeground
+                                        : c.primaryText,
                                     fontSize: 11.5,
                                     fontWeight: FontWeight.w800,
                                   ),
@@ -496,9 +503,7 @@ class _InteractiveMapCanvas extends StatelessWidget {
                                 height: 8,
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
-                                  color: isSelected
-                                      ? KostkuColors.caramelAccent
-                                      : KostkuColors.espressoBrown,
+                                  color: isSelected ? c.accent : c.primaryText,
                                   border: Border.all(
                                     color: Colors.white,
                                     width: 1.5,
@@ -538,17 +543,15 @@ class _InteractiveMapCanvas extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     color: isIssue
-                        ? KostkuColors.errorBackground
-                        : KostkuColors.ivoryCard.withValues(alpha: 0.96),
+                        ? c.errorBackground
+                        : c.surface.withValues(alpha: 0.96),
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
-                      color: isIssue
-                          ? KostkuColors.errorBorder
-                          : KostkuColors.cardBorder,
+                      color: isIssue ? c.errorBorder : c.border,
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.08),
+                        color: Colors.black.withValues(alpha: 0.12),
                         blurRadius: 10,
                       ),
                     ],
@@ -561,9 +564,7 @@ class _InteractiveMapCanvas extends StatelessWidget {
                             ? Icons.location_off_rounded
                             : Icons.location_on_rounded,
                         size: 15,
-                        color: isIssue
-                            ? KostkuColors.errorText
-                            : KostkuColors.caramelAccent,
+                        color: isIssue ? c.errorText : c.accent,
                       ),
                       const SizedBox(width: 6),
                       Flexible(
@@ -575,9 +576,7 @@ class _InteractiveMapCanvas extends StatelessWidget {
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            color: isIssue
-                                ? KostkuColors.errorText
-                                : KostkuColors.espressoBrown,
+                            color: isIssue ? c.errorText : c.primaryText,
                             fontSize: 11.5,
                             fontWeight: FontWeight.w600,
                           ),
@@ -600,12 +599,12 @@ class _InteractiveMapCanvas extends StatelessWidget {
             children: [
               Container(
                 decoration: BoxDecoration(
-                  color: KostkuColors.ivoryCard,
+                  color: c.surface,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: KostkuColors.cardBorder),
+                  border: Border.all(color: c.border),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.12),
+                      color: Colors.black.withValues(alpha: 0.14),
                       blurRadius: 10,
                     ),
                   ],
@@ -618,33 +617,33 @@ class _InteractiveMapCanvas extends StatelessWidget {
                         top: Radius.circular(14),
                       ),
                       onTap: onZoomIn,
-                      child: const SizedBox(
+                      child: SizedBox(
                         width: 40,
                         height: 36,
                         child: Icon(
                           Icons.add_rounded,
                           size: 20,
-                          color: KostkuColors.espressoBrown,
+                          color: c.primaryText,
                         ),
                       ),
                     ),
-                    const Divider(
+                    Divider(
                       height: 1,
                       thickness: 1,
-                      color: KostkuColors.cardBorder,
+                      color: c.border,
                     ),
                     InkWell(
                       borderRadius: const BorderRadius.vertical(
                         bottom: Radius.circular(14),
                       ),
                       onTap: onZoomOut,
-                      child: const SizedBox(
+                      child: SizedBox(
                         width: 40,
                         height: 36,
                         child: Icon(
                           Icons.remove_rounded,
                           size: 20,
-                          color: KostkuColors.espressoBrown,
+                          color: c.primaryText,
                         ),
                       ),
                     ),
@@ -656,11 +655,11 @@ class _InteractiveMapCanvas extends StatelessWidget {
                 final isLoading = controller.locationStatus.value ==
                     LocationFetchStatus.loading;
                 return Material(
-                  color: KostkuColors.ivoryCard,
+                  color: c.surface,
                   elevation: 3,
                   shadowColor: Colors.black26,
-                  shape: const CircleBorder(
-                    side: BorderSide(color: KostkuColors.cardBorder),
+                  shape: CircleBorder(
+                    side: BorderSide(color: c.border),
                   ),
                   child: InkWell(
                     customBorder: const CircleBorder(),
@@ -669,18 +668,18 @@ class _InteractiveMapCanvas extends StatelessWidget {
                       width: 42,
                       height: 42,
                       child: isLoading
-                          ? const Padding(
-                              padding: EdgeInsets.all(11),
+                          ? Padding(
+                              padding: const EdgeInsets.all(11),
                               child: CircularProgressIndicator(
                                 strokeWidth: 2.2,
-                                color: KostkuColors.espressoBrown,
+                                color: c.accent,
                               ),
                             )
-                          : const Tooltip(
+                          : Tooltip(
                               message: 'Deteksi Lokasi GPS',
                               child: Icon(
                                 Icons.my_location_rounded,
-                                color: KostkuColors.espressoBrown,
+                                color: c.primaryText,
                                 size: 20,
                               ),
                             ),
@@ -709,17 +708,18 @@ class _BottomKostPreviewPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.kostkuColors;
     return Container(
       width: double.infinity,
       padding: EdgeInsets.fromLTRB(16, compact ? 10 : 14, 16, compact ? 10 : 14),
       decoration: BoxDecoration(
-        color: KostkuColors.ivoryCard,
-        border: const Border(
-          top: BorderSide(color: KostkuColors.cardBorder),
+        color: c.surface,
+        border: Border(
+          top: BorderSide(color: c.border),
         ),
         boxShadow: [
           BoxShadow(
-            color: KostkuColors.espressoBrown.withValues(alpha: 0.08),
+            color: Colors.black.withValues(alpha: context.isDarkMode ? 0.28 : 0.08),
             blurRadius: 16,
             offset: const Offset(0, -4),
           ),
@@ -749,8 +749,8 @@ class _BottomKostPreviewPanel extends StatelessWidget {
                       kost.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: KostkuColors.espressoBrown,
+                      style: TextStyle(
+                        color: c.primaryText,
                         fontSize: 13.5,
                         fontWeight: FontWeight.w800,
                       ),
@@ -760,8 +760,8 @@ class _BottomKostPreviewPanel extends StatelessWidget {
                       '${kost.formattedPrice}/bln • ${controller.formattedDistanceFor(kost)}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: KostkuColors.caramelAccent,
+                      style: TextStyle(
+                        color: c.accent,
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
                       ),
@@ -814,29 +814,29 @@ class _BottomKostPreviewPanel extends StatelessWidget {
                               vertical: 2,
                             ),
                             decoration: BoxDecoration(
-                              color: KostkuColors.softCreamInput,
+                              color: c.inputFill,
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: Text(
                               kost.type.label,
-                              style: const TextStyle(
-                                color: KostkuColors.caramelAccent,
+                              style: TextStyle(
+                                color: c.accent,
                                 fontSize: 10.5,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
                           ),
                           const Spacer(),
-                          const Icon(
+                          Icon(
                             Icons.star_rounded,
                             size: 14,
-                            color: KostkuColors.caramelAccent,
+                            color: c.accent,
                           ),
                           const SizedBox(width: 2),
                           Text(
                             '${kost.rating.toStringAsFixed(1)} (${kost.reviewCount})',
-                            style: const TextStyle(
-                              color: KostkuColors.espressoBrown,
+                            style: TextStyle(
+                              color: c.primaryText,
                               fontSize: 11.5,
                               fontWeight: FontWeight.w700,
                             ),
@@ -848,8 +848,8 @@ class _BottomKostPreviewPanel extends StatelessWidget {
                         kost.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: KostkuColors.espressoBrown,
+                        style: TextStyle(
+                          color: c.primaryText,
                           fontSize: 15,
                           fontWeight: FontWeight.w800,
                         ),
@@ -859,8 +859,8 @@ class _BottomKostPreviewPanel extends StatelessWidget {
                         '${kost.landmarkNote} • ${controller.formattedDistanceFor(kost)}',
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: KostkuColors.secondaryText,
+                        style: TextStyle(
+                          color: c.secondaryText,
                           fontSize: 11.5,
                           height: 1.3,
                         ),
@@ -879,16 +879,16 @@ class _BottomKostPreviewPanel extends StatelessWidget {
                       children: [
                         TextSpan(
                           text: kost.formattedPrice,
-                          style: const TextStyle(
-                            color: KostkuColors.espressoBrown,
+                          style: TextStyle(
+                            color: c.primaryText,
                             fontSize: 15.5,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
-                        const TextSpan(
+                        TextSpan(
                           text: '/bln',
                           style: TextStyle(
-                            color: KostkuColors.secondaryText,
+                            color: c.secondaryText,
                             fontSize: 12,
                           ),
                         ),
@@ -934,11 +934,12 @@ class _DesktopKostSidebar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.kostkuColors;
     return Container(
-      decoration: const BoxDecoration(
-        color: KostkuColors.warmCream,
+      decoration: BoxDecoration(
+        color: c.background,
         border: Border(
-          right: BorderSide(color: KostkuColors.cardBorder),
+          right: BorderSide(color: c.border),
         ),
       ),
       child: Obx(() {
@@ -956,7 +957,7 @@ class _DesktopKostSidebar extends StatelessWidget {
             final isSelected = kost.id == selected.id;
 
             return Material(
-              color: KostkuColors.ivoryCard,
+              color: c.surface,
               borderRadius: BorderRadius.circular(18),
               child: InkWell(
                 borderRadius: BorderRadius.circular(18),
@@ -966,9 +967,7 @@ class _DesktopKostSidebar extends StatelessWidget {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(18),
                     border: Border.all(
-                      color: isSelected
-                          ? KostkuColors.espressoBrown
-                          : KostkuColors.cardBorder,
+                      color: isSelected ? c.accent : c.border,
                       width: isSelected ? 1.6 : 1,
                     ),
                   ),
@@ -999,29 +998,29 @@ class _DesktopKostSidebar extends StatelessWidget {
                                         vertical: 2,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: KostkuColors.softCreamInput,
+                                        color: c.inputFill,
                                         borderRadius: BorderRadius.circular(8),
                                       ),
                                       child: Text(
                                         kost.type.label,
-                                        style: const TextStyle(
-                                          color: KostkuColors.caramelAccent,
+                                        style: TextStyle(
+                                          color: c.accent,
                                           fontSize: 10,
                                           fontWeight: FontWeight.w700,
                                         ),
                                       ),
                                     ),
                                     const Spacer(),
-                                    const Icon(
+                                    Icon(
                                       Icons.star_rounded,
                                       size: 13,
-                                      color: KostkuColors.caramelAccent,
+                                      color: c.accent,
                                     ),
                                     const SizedBox(width: 2),
                                     Text(
                                       kost.rating.toStringAsFixed(1),
-                                      style: const TextStyle(
-                                        color: KostkuColors.espressoBrown,
+                                      style: TextStyle(
+                                        color: c.primaryText,
                                         fontSize: 11,
                                         fontWeight: FontWeight.w700,
                                       ),
@@ -1033,8 +1032,8 @@ class _DesktopKostSidebar extends StatelessWidget {
                                   kost.name,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    color: KostkuColors.espressoBrown,
+                                  style: TextStyle(
+                                    color: c.primaryText,
                                     fontSize: 14,
                                     fontWeight: FontWeight.w800,
                                   ),
@@ -1044,8 +1043,8 @@ class _DesktopKostSidebar extends StatelessWidget {
                                   '${kost.area} • ${controller.formattedDistanceFor(kost)}',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    color: KostkuColors.secondaryText,
+                                  style: TextStyle(
+                                    color: c.secondaryText,
                                     fontSize: 11.5,
                                   ),
                                 ),
@@ -1062,8 +1061,8 @@ class _DesktopKostSidebar extends StatelessWidget {
                               '${kost.formattedPrice}/bln',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: KostkuColors.espressoBrown,
+                              style: TextStyle(
+                                color: c.primaryText,
                                 fontSize: 13.5,
                                 fontWeight: FontWeight.w800,
                               ),

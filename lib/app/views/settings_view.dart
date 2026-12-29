@@ -11,6 +11,7 @@ class SettingsView extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = Get.find<SettingsController>();
     final authController = Get.find<AuthController>();
+    final colors = context.kostkuColors;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Pengaturan')),
@@ -28,14 +29,14 @@ class SettingsView extends StatelessWidget {
           ),
           const Divider(),
           ListTile(
-            leading: const Icon(
+            leading: Icon(
               Icons.logout_rounded,
-              color: KostkuColors.caramelAccent,
+              color: colors.accent,
             ),
-            title: const Text(
+            title: Text(
               'Logout',
               style: TextStyle(
-                color: KostkuColors.caramelAccent,
+                color: colors.accent,
                 fontWeight: FontWeight.w600,
               ),
             ),

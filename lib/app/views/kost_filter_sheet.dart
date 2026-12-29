@@ -43,13 +43,14 @@ class _KostFilterSheetContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.kostkuColors;
     return Container(
       constraints: BoxConstraints(
         maxHeight: MediaQuery.of(context).size.height * 0.88,
       ),
-      decoration: const BoxDecoration(
-        color: KostkuColors.warmCream,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      decoration: BoxDecoration(
+        color: c.background,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -59,30 +60,30 @@ class _KostFilterSheetContent extends StatelessWidget {
             child: Row(
               children: [
                 Material(
-                  color: KostkuColors.ivoryCard,
-                  shape: const CircleBorder(
-                    side: BorderSide(color: KostkuColors.cardBorder),
+                  color: c.surface,
+                  shape: CircleBorder(
+                    side: BorderSide(color: c.border),
                   ),
                   child: InkWell(
                     customBorder: const CircleBorder(),
                     onTap: () => Navigator.of(context).pop(),
-                    child: const SizedBox(
+                    child: SizedBox(
                       width: 38,
                       height: 38,
                       child: Icon(
                         Icons.close_rounded,
                         size: 20,
-                        color: KostkuColors.espressoBrown,
+                        color: c.primaryText,
                       ),
                     ),
                   ),
                 ),
                 const SizedBox(width: 12),
-                const Expanded(
+                Expanded(
                   child: Text(
                     'Filter Pencarian',
                     style: TextStyle(
-                      color: KostkuColors.espressoBrown,
+                      color: c.primaryText,
                       fontSize: 17.5,
                       fontWeight: FontWeight.w800,
                     ),
@@ -90,10 +91,10 @@ class _KostFilterSheetContent extends StatelessWidget {
                 ),
                 TextButton(
                   onPressed: controller.resetFilters,
-                  child: const Text(
+                  child: Text(
                     'Reset',
                     style: TextStyle(
-                      color: KostkuColors.caramelAccent,
+                      color: c.accent,
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
                     ),
@@ -102,17 +103,17 @@ class _KostFilterSheetContent extends StatelessWidget {
               ],
             ),
           ),
-          const Divider(height: 1, color: KostkuColors.cardBorder),
+          Divider(height: 1, color: c.border),
           Flexible(
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     'Tipe Kost',
                     style: TextStyle(
-                      color: KostkuColors.espressoBrown,
+                      color: c.primaryText,
                       fontSize: 14.5,
                       fontWeight: FontWeight.w800,
                     ),
@@ -133,10 +134,10 @@ class _KostFilterSheetContent extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 22),
-                  const Text(
+                  Text(
                     'Area Surabaya Populer',
                     style: TextStyle(
-                      color: KostkuColors.espressoBrown,
+                      color: c.primaryText,
                       fontSize: 14.5,
                       fontWeight: FontWeight.w800,
                     ),
@@ -163,10 +164,10 @@ class _KostFilterSheetContent extends StatelessWidget {
                       children: [
                         Row(
                           children: [
-                            const Text(
+                            Text(
                               'Harga per Bulan',
                               style: TextStyle(
-                                color: KostkuColors.espressoBrown,
+                                color: c.primaryText,
                                 fontSize: 14.5,
                                 fontWeight: FontWeight.w800,
                               ),
@@ -174,8 +175,8 @@ class _KostFilterSheetContent extends StatelessWidget {
                             const Spacer(),
                             Text(
                               '${KostController.formatShortPrice(controller.minPrice.value)} – ${KostController.formatShortPrice(controller.maxPrice.value)}',
-                              style: const TextStyle(
-                                color: KostkuColors.caramelAccent,
+                              style: TextStyle(
+                                color: c.accent,
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -206,11 +207,10 @@ class _KostFilterSheetContent extends StatelessWidget {
                         ),
                         SliderTheme(
                           data: SliderTheme.of(context).copyWith(
-                            activeTrackColor: KostkuColors.espressoBrown,
-                            inactiveTrackColor: KostkuColors.cardBorder,
-                            thumbColor: KostkuColors.espressoBrown,
-                            overlayColor:
-                                KostkuColors.caramelAccent.withValues(alpha: 0.12),
+                            activeTrackColor: c.buttonBackground,
+                            inactiveTrackColor: c.border,
+                            thumbColor: c.buttonBackground,
+                            overlayColor: c.accent.withValues(alpha: 0.14),
                           ),
                           child: RangeSlider(
                             min: KostController.minAllowedPrice,
@@ -232,10 +232,10 @@ class _KostFilterSheetContent extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  const Text(
+                  Text(
                     'Fasilitas Kamar',
                     style: TextStyle(
-                      color: KostkuColors.espressoBrown,
+                      color: c.primaryText,
                       fontSize: 14.5,
                       fontWeight: FontWeight.w800,
                     ),
@@ -259,9 +259,7 @@ class _KostFilterSheetContent extends StatelessWidget {
                         final facility = kAvailableFacilities[index];
                         final selected = selectedFacilities.contains(facility);
                         return Material(
-                          color: selected
-                              ? KostkuColors.softCreamInput
-                              : KostkuColors.ivoryCard,
+                          color: selected ? c.inputFill : c.surface,
                           borderRadius: BorderRadius.circular(14),
                           child: InkWell(
                             borderRadius: BorderRadius.circular(14),
@@ -272,9 +270,7 @@ class _KostFilterSheetContent extends StatelessWidget {
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(14),
                                 border: Border.all(
-                                  color: selected
-                                      ? KostkuColors.espressoBrown
-                                      : KostkuColors.cardBorder,
+                                  color: selected ? c.accent : c.border,
                                   width: selected ? 1.4 : 1,
                                 ),
                               ),
@@ -284,8 +280,8 @@ class _KostFilterSheetContent extends StatelessWidget {
                                     _facilityIcon(facility),
                                     size: 16,
                                     color: selected
-                                        ? KostkuColors.espressoBrown
-                                        : KostkuColors.secondaryText,
+                                        ? c.primaryText
+                                        : c.secondaryText,
                                   ),
                                   const SizedBox(width: 7),
                                   Expanded(
@@ -295,8 +291,8 @@ class _KostFilterSheetContent extends StatelessWidget {
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
                                         color: selected
-                                            ? KostkuColors.espressoBrown
-                                            : KostkuColors.secondaryText,
+                                            ? c.primaryText
+                                            : c.secondaryText,
                                         fontSize: 12,
                                         fontWeight: selected
                                             ? FontWeight.w700
@@ -318,9 +314,9 @@ class _KostFilterSheetContent extends StatelessWidget {
           ),
           Container(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
-            decoration: const BoxDecoration(
-              color: KostkuColors.ivoryCard,
-              border: Border(top: BorderSide(color: KostkuColors.cardBorder)),
+            decoration: BoxDecoration(
+              color: c.surface,
+              border: Border(top: BorderSide(color: c.border)),
             ),
             child: SafeArea(
               top: false,
@@ -357,8 +353,9 @@ class _FilterPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.kostkuColors;
     return Material(
-      color: selected ? KostkuColors.espressoBrown : KostkuColors.ivoryCard,
+      color: selected ? c.buttonBackground : c.surface,
       borderRadius: BorderRadius.circular(22),
       child: InkWell(
         borderRadius: BorderRadius.circular(22),
@@ -368,15 +365,13 @@ class _FilterPill extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(22),
             border: Border.all(
-              color: selected
-                  ? KostkuColors.espressoBrown
-                  : KostkuColors.cardBorder,
+              color: selected ? c.buttonBackground : c.border,
             ),
           ),
           child: Text(
             label,
             style: TextStyle(
-              color: selected ? Colors.white : KostkuColors.espressoBrown,
+              color: selected ? c.buttonForeground : c.primaryText,
               fontSize: 12.5,
               fontWeight: FontWeight.w600,
             ),
@@ -398,28 +393,29 @@ class _PriceBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.kostkuColors;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: KostkuColors.softCreamInput.withValues(alpha: 0.72),
+        color: c.inputFill.withValues(alpha: 0.72),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: KostkuColors.cardBorder),
+        border: Border.all(color: c.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             label,
-            style: const TextStyle(
-              color: KostkuColors.secondaryText,
+            style: TextStyle(
+              color: c.secondaryText,
               fontSize: 11,
             ),
           ),
           const SizedBox(height: 2),
           Text(
             value,
-            style: const TextStyle(
-              color: KostkuColors.espressoBrown,
+            style: TextStyle(
+              color: c.primaryText,
               fontSize: 14,
               fontWeight: FontWeight.w800,
             ),

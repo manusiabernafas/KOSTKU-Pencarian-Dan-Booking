@@ -23,15 +23,16 @@ class KostCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.kostkuColors;
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: KostkuColors.ivoryCard,
+        color: c.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: KostkuColors.cardBorder, width: 1.1),
+        border: Border.all(color: c.border, width: 1.1),
         boxShadow: [
           BoxShadow(
-            color: KostkuColors.espressoBrown.withValues(alpha: 0.04),
+            color: Colors.black.withValues(alpha: context.isDarkMode ? 0.25 : 0.04),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -60,12 +61,12 @@ class KostCard extends StatelessWidget {
                           width: double.infinity,
                           fit: BoxFit.cover,
                           errorBuilder: (_, _, _) => Container(
-                            color: KostkuColors.softCreamInput,
-                            child: const Center(
+                            color: c.inputFill,
+                            child: Center(
                               child: Icon(
                                 Icons.home_rounded,
                                 size: 36,
-                                color: KostkuColors.caramelAccent,
+                                color: c.accent,
                               ),
                             ),
                           ),
@@ -134,8 +135,8 @@ class KostCard extends StatelessWidget {
                               kost.name,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: KostkuColors.espressoBrown,
+                              style: TextStyle(
+                                color: c.primaryText,
                                 fontSize: 15.5,
                                 fontWeight: FontWeight.w800,
                               ),
@@ -148,22 +149,22 @@ class KostCard extends StatelessWidget {
                               vertical: 3,
                             ),
                             decoration: BoxDecoration(
-                              color: KostkuColors.softCreamInput,
+                              color: c.inputFill,
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(
+                                Icon(
                                   Icons.star_rounded,
                                   size: 14,
-                                  color: KostkuColors.caramelAccent,
+                                  color: c.accent,
                                 ),
                                 const SizedBox(width: 3),
                                 Text(
                                   kost.rating.toStringAsFixed(1),
-                                  style: const TextStyle(
-                                    color: KostkuColors.espressoBrown,
+                                  style: TextStyle(
+                                    color: c.primaryText,
                                     fontSize: 11.5,
                                     fontWeight: FontWeight.w700,
                                   ),
@@ -176,10 +177,10 @@ class KostCard extends StatelessWidget {
                       const SizedBox(height: 4),
                       Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.location_on_outlined,
                             size: 14,
-                            color: KostkuColors.secondaryText,
+                            color: c.secondaryText,
                           ),
                           const SizedBox(width: 3),
                           Expanded(
@@ -187,8 +188,8 @@ class KostCard extends StatelessWidget {
                               '${kost.area}, ${kost.cityRegion} • $distanceText',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: KostkuColors.secondaryText,
+                              style: TextStyle(
+                                color: c.secondaryText,
                                 fontSize: 12,
                               ),
                             ),
@@ -208,16 +209,16 @@ class KostCard extends StatelessWidget {
                                   vertical: 4,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: KostkuColors.warmCream,
+                                  color: c.background,
                                   borderRadius: BorderRadius.circular(12),
                                   border: Border.all(
-                                    color: KostkuColors.cardBorder,
+                                    color: c.border,
                                   ),
                                 ),
                                 child: Text(
                                   f,
-                                  style: const TextStyle(
-                                    color: KostkuColors.secondaryText,
+                                  style: TextStyle(
+                                    color: c.secondaryText,
                                     fontSize: 10.5,
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -232,19 +233,19 @@ class KostCard extends StatelessWidget {
                         children: [
                           Text(
                             kost.formattedPrice,
-                            style: const TextStyle(
-                              color: KostkuColors.espressoBrown,
+                            style: TextStyle(
+                              color: c.primaryText,
                               fontSize: 16,
                               fontWeight: FontWeight.w800,
                             ),
                           ),
                           const SizedBox(width: 3),
-                          const Padding(
-                            padding: EdgeInsets.only(bottom: 1),
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 1),
                             child: Text(
                               '/bulan',
                               style: TextStyle(
-                                color: KostkuColors.secondaryText,
+                                color: c.secondaryText,
                                 fontSize: 11.5,
                               ),
                             ),
@@ -252,8 +253,8 @@ class KostCard extends StatelessWidget {
                           const Spacer(),
                           Text(
                             'Sisa ${kost.remainingRooms} kamar',
-                            style: const TextStyle(
-                              color: KostkuColors.caramelAccent,
+                            style: TextStyle(
+                              color: c.accent,
                               fontSize: 11.5,
                               fontWeight: FontWeight.w600,
                             ),
@@ -284,15 +285,17 @@ Future<void> showKostDetailSheet(
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
     builder: (ctx) {
+      final c = ctx.kostkuColors;
       return DraggableScrollableSheet(
         initialChildSize: 0.78,
         minChildSize: 0.5,
         maxChildSize: 0.92,
         builder: (_, scrollController) {
           return Container(
-            decoration: const BoxDecoration(
-              color: KostkuColors.warmCream,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+            decoration: BoxDecoration(
+              color: c.background,
+              borderRadius:
+                  const BorderRadius.vertical(top: Radius.circular(28)),
             ),
             child: Column(
               children: [
@@ -301,7 +304,7 @@ Future<void> showKostDetailSheet(
                   width: 42,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: KostkuColors.dotInactive,
+                    color: c.dotInactive,
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
@@ -329,29 +332,29 @@ Future<void> showKostDetailSheet(
                               vertical: 4,
                             ),
                             decoration: BoxDecoration(
-                              color: KostkuColors.softCreamInput,
+                              color: c.inputFill,
                               borderRadius: BorderRadius.circular(14),
                             ),
                             child: Text(
                               kost.type.label,
-                              style: const TextStyle(
-                                color: KostkuColors.caramelAccent,
+                              style: TextStyle(
+                                color: c.accent,
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
                           ),
                           const SizedBox(width: 8),
-                          const Icon(
+                          Icon(
                             Icons.star_rounded,
                             size: 16,
-                            color: KostkuColors.caramelAccent,
+                            color: c.accent,
                           ),
                           const SizedBox(width: 3),
                           Text(
                             '${kost.rating.toStringAsFixed(1)} (${kost.reviewCount} ulasan)',
-                            style: const TextStyle(
-                              color: KostkuColors.espressoBrown,
+                            style: TextStyle(
+                              color: c.primaryText,
                               fontSize: 12.5,
                               fontWeight: FontWeight.w700,
                             ),
@@ -367,10 +370,10 @@ Future<void> showKostDetailSheet(
                                 existing: kost,
                               );
                             },
-                            icon: const Icon(
+                            icon: Icon(
                               Icons.edit_outlined,
                               size: 20,
-                              color: KostkuColors.espressoBrown,
+                              color: c.primaryText,
                             ),
                           ),
                           IconButton(
@@ -379,10 +382,10 @@ Future<void> showKostDetailSheet(
                               Navigator.of(ctx).pop();
                               controller.deleteKost(kost.id);
                             },
-                            icon: const Icon(
+                            icon: Icon(
                               Icons.delete_outline_rounded,
                               size: 20,
-                              color: KostkuColors.errorText,
+                              color: c.errorText,
                             ),
                           ),
                           Obx(() {
@@ -393,9 +396,7 @@ Future<void> showKostDetailSheet(
                                 fav
                                     ? Icons.favorite_rounded
                                     : Icons.favorite_border_rounded,
-                                color: fav
-                                    ? KostkuColors.errorText
-                                    : KostkuColors.espressoBrown,
+                                color: fav ? c.errorText : c.primaryText,
                               ),
                             );
                           }),
@@ -404,8 +405,8 @@ Future<void> showKostDetailSheet(
                       const SizedBox(height: 6),
                       Text(
                         kost.name,
-                        style: const TextStyle(
-                          color: KostkuColors.espressoBrown,
+                        style: TextStyle(
+                          color: c.primaryText,
                           fontSize: 21,
                           fontWeight: FontWeight.w800,
                         ),
@@ -414,12 +415,12 @@ Future<void> showKostDetailSheet(
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Padding(
-                            padding: EdgeInsets.only(top: 2),
+                          Padding(
+                            padding: const EdgeInsets.only(top: 2),
                             child: Icon(
                               Icons.location_on_rounded,
                               size: 16,
-                              color: KostkuColors.caramelAccent,
+                              color: c.accent,
                             ),
                           ),
                           const SizedBox(width: 5),
@@ -427,8 +428,8 @@ Future<void> showKostDetailSheet(
                             child: Obx(
                               () => Text(
                                 '${kost.address} • ${controller.formattedDistanceFor(kost)} dari posisimu',
-                                style: const TextStyle(
-                                  color: KostkuColors.secondaryText,
+                                style: TextStyle(
+                                  color: c.secondaryText,
                                   fontSize: 13,
                                   height: 1.35,
                                 ),
@@ -444,23 +445,23 @@ Future<void> showKostDetailSheet(
                           vertical: 9,
                         ),
                         decoration: BoxDecoration(
-                          color: KostkuColors.ivoryCard,
+                          color: c.surface,
                           borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: KostkuColors.cardBorder),
+                          border: Border.all(color: c.border),
                         ),
                         child: Row(
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.directions_walk_rounded,
                               size: 18,
-                              color: KostkuColors.caramelAccent,
+                              color: c.accent,
                             ),
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
                                 kost.landmarkNote,
-                                style: const TextStyle(
-                                  color: KostkuColors.espressoBrown,
+                                style: TextStyle(
+                                  color: c.primaryText,
                                   fontSize: 12.5,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -470,10 +471,10 @@ Future<void> showKostDetailSheet(
                         ),
                       ),
                       const SizedBox(height: 16),
-                      const Text(
+                      Text(
                         'Deskripsi',
                         style: TextStyle(
-                          color: KostkuColors.espressoBrown,
+                          color: c.primaryText,
                           fontSize: 15,
                           fontWeight: FontWeight.w800,
                         ),
@@ -481,17 +482,17 @@ Future<void> showKostDetailSheet(
                       const SizedBox(height: 6),
                       Text(
                         kost.description,
-                        style: const TextStyle(
-                          color: KostkuColors.secondaryText,
+                        style: TextStyle(
+                          color: c.secondaryText,
                           fontSize: 13.5,
                           height: 1.5,
                         ),
                       ),
                       const SizedBox(height: 16),
-                      const Text(
+                      Text(
                         'Fasilitas Kamar',
                         style: TextStyle(
-                          color: KostkuColors.espressoBrown,
+                          color: c.primaryText,
                           fontSize: 15,
                           fontWeight: FontWeight.w800,
                         ),
@@ -508,16 +509,16 @@ Future<void> showKostDetailSheet(
                                   vertical: 7,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: KostkuColors.ivoryCard,
+                                  color: c.surface,
                                   borderRadius: BorderRadius.circular(14),
                                   border: Border.all(
-                                    color: KostkuColors.cardBorder,
+                                    color: c.border,
                                   ),
                                 ),
                                 child: Text(
                                   f,
-                                  style: const TextStyle(
-                                    color: KostkuColors.espressoBrown,
+                                  style: TextStyle(
+                                    color: c.primaryText,
                                     fontSize: 12.5,
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -531,10 +532,10 @@ Future<void> showKostDetailSheet(
                 ),
                 Container(
                   padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
-                  decoration: const BoxDecoration(
-                    color: KostkuColors.ivoryCard,
+                  decoration: BoxDecoration(
+                    color: c.surface,
                     border: Border(
-                      top: BorderSide(color: KostkuColors.cardBorder),
+                      top: BorderSide(color: c.border),
                     ),
                   ),
                   child: SafeArea(
@@ -547,16 +548,16 @@ Future<void> showKostDetailSheet(
                           children: [
                             Text(
                               kost.formattedPrice,
-                              style: const TextStyle(
-                                color: KostkuColors.espressoBrown,
+                              style: TextStyle(
+                                color: c.primaryText,
                                 fontSize: 18,
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
                             Text(
                               '/bulan • Sisa ${kost.remainingRooms} kamar',
-                              style: const TextStyle(
-                                color: KostkuColors.secondaryText,
+                              style: TextStyle(
+                                color: c.secondaryText,
                                 fontSize: 11.5,
                               ),
                             ),

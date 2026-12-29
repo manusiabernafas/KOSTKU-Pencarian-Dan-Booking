@@ -55,12 +55,13 @@ class _DatabaseInspectorViewState extends State<DatabaseInspectorView> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.kostkuColors;
     final isAdmin = Get.isRegistered<AuthController>() &&
         Get.find<AuthController>().userRole.value == KostkuRole.admin;
 
     if (!isAdmin) {
       return Scaffold(
-        backgroundColor: KostkuColors.warmCream,
+        backgroundColor: c.background,
         appBar: AppBar(title: const Text('Database SQLite KostKu')),
         body: Center(
           child: Padding(
@@ -68,27 +69,27 @@ class _DatabaseInspectorViewState extends State<DatabaseInspectorView> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(
+                Icon(
                   Icons.lock_outline_rounded,
                   size: 52,
-                  color: KostkuColors.caramelAccent,
+                  color: c.accent,
                 ),
                 const SizedBox(height: 14),
-                const Text(
+                Text(
                   'Akses Khusus Pemilik Kost (Admin)',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: KostkuColors.espressoBrown,
+                    color: c.primaryText,
                     fontSize: 17,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
                 const SizedBox(height: 6),
-                const Text(
+                Text(
                   'Menu Database SQLite hanya ditampilkan untuk akun dengan peran Pemilik Kost (Admin).',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: KostkuColors.secondaryText,
+                    color: c.secondaryText,
                     fontSize: 13,
                   ),
                 ),
@@ -107,7 +108,7 @@ class _DatabaseInspectorViewState extends State<DatabaseInspectorView> {
     final rows = _tables[_selectedTable] ?? const [];
 
     return Scaffold(
-      backgroundColor: KostkuColors.warmCream,
+      backgroundColor: c.background,
       appBar: AppBar(
         title: const Text('Database SQLite KostKu'),
         actions: [
@@ -131,16 +132,19 @@ class _DatabaseInspectorViewState extends State<DatabaseInspectorView> {
                     width: double.infinity,
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: KostkuColors.espressoBrown,
+                      color: c.bannerBackground,
                       borderRadius: BorderRadius.circular(18),
+                      border: context.isDarkMode
+                          ? Border.all(color: c.border)
+                          : null,
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           '${KostDatabaseHelper.databaseName} (v${KostDatabaseHelper.databaseVersion})',
                           style: TextStyle(
-                            color: Colors.white,
+                            color: c.bannerForeground,
                             fontSize: 15,
                             fontWeight: FontWeight.w800,
                           ),
@@ -152,7 +156,7 @@ class _DatabaseInspectorViewState extends State<DatabaseInspectorView> {
                           'favorites (${_tables[KostDatabaseHelper.tableFavorites]?.length ?? 0}) • '
                           'bookings (${_tables[KostDatabaseHelper.tableBookings]?.length ?? 0})',
                           style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.85),
+                            color: c.bannerForeground.withValues(alpha: 0.85),
                             fontSize: 12,
                           ),
                         ),
@@ -215,17 +219,17 @@ class _DatabaseInspectorViewState extends State<DatabaseInspectorView> {
                 const SizedBox(height: 10),
                 Expanded(
                   child: _loading
-                      ? const Center(
+                      ? Center(
                           child: CircularProgressIndicator(
-                            color: KostkuColors.espressoBrown,
+                            color: c.accent,
                           ),
                         )
                       : rows.isEmpty
                           ? Center(
                               child: Text(
                                 'Tabel "$_selectedTable" masih kosong.',
-                                style: const TextStyle(
-                                  color: KostkuColors.secondaryText,
+                                style: TextStyle(
+                                  color: c.secondaryText,
                                   fontSize: 13.5,
                                 ),
                               ),
@@ -240,10 +244,10 @@ class _DatabaseInspectorViewState extends State<DatabaseInspectorView> {
                                 return Container(
                                   padding: const EdgeInsets.all(12),
                                   decoration: BoxDecoration(
-                                    color: KostkuColors.ivoryCard,
+                                    color: c.surface,
                                     borderRadius: BorderRadius.circular(16),
                                     border: Border.all(
-                                      color: KostkuColors.cardBorder,
+                                      color: c.border,
                                     ),
                                   ),
                                   child: Column(
@@ -262,9 +266,8 @@ class _DatabaseInspectorViewState extends State<DatabaseInspectorView> {
                                               width: 112,
                                               child: Text(
                                                 entry.key,
-                                                style: const TextStyle(
-                                                  color: KostkuColors
-                                                      .caramelAccent,
+                                                style: TextStyle(
+                                                  color: c.accent,
                                                   fontSize: 11.5,
                                                   fontWeight: FontWeight.w700,
                                                 ),
@@ -273,9 +276,8 @@ class _DatabaseInspectorViewState extends State<DatabaseInspectorView> {
                                             Expanded(
                                               child: Text(
                                                 '${entry.value ?? 'null'}',
-                                                style: const TextStyle(
-                                                  color: KostkuColors
-                                                      .espressoBrown,
+                                                style: TextStyle(
+                                                  color: c.primaryText,
                                                   fontSize: 11.5,
                                                 ),
                                               ),
@@ -313,9 +315,10 @@ class _TableTabChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.kostkuColors;
     return Expanded(
       child: Material(
-        color: selected ? KostkuColors.espressoBrown : KostkuColors.ivoryCard,
+        color: selected ? c.buttonBackground : c.surface,
         borderRadius: BorderRadius.circular(14),
         child: InkWell(
           borderRadius: BorderRadius.circular(14),
@@ -325,9 +328,7 @@ class _TableTabChip extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
-                color: selected
-                    ? KostkuColors.espressoBrown
-                    : KostkuColors.cardBorder,
+                color: selected ? c.buttonBackground : c.border,
               ),
             ),
             child: Center(
@@ -336,7 +337,7 @@ class _TableTabChip extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  color: selected ? Colors.white : KostkuColors.espressoBrown,
+                  color: selected ? c.buttonForeground : c.primaryText,
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
                 ),

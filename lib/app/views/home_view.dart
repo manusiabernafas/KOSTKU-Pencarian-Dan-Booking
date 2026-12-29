@@ -17,13 +17,14 @@ class HomeView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.kostkuColors;
     final authController = Get.find<AuthController>();
     final kostController = Get.isRegistered<KostController>()
         ? Get.find<KostController>()
         : Get.put(KostController(), permanent: true);
 
     return Scaffold(
-      backgroundColor: KostkuColors.warmCream,
+      backgroundColor: c.background,
       body: SafeArea(
         child: Align(
           alignment: Alignment.topCenter,
@@ -52,20 +53,20 @@ class HomeView extends StatelessWidget {
       ),
       bottomNavigationBar: Obx(
         () => Container(
-          decoration: const BoxDecoration(
-            color: KostkuColors.ivoryCard,
+          decoration: BoxDecoration(
+            color: c.surface,
             border: Border(
-              top: BorderSide(color: KostkuColors.cardBorder),
+              top: BorderSide(color: c.border),
             ),
           ),
           child: BottomNavigationBar(
             currentIndex: kostController.currentTab.value,
             onTap: (index) => kostController.currentTab.value = index,
             type: BottomNavigationBarType.fixed,
-            backgroundColor: KostkuColors.ivoryCard,
+            backgroundColor: c.surface,
             elevation: 0,
-            selectedItemColor: KostkuColors.espressoBrown,
-            unselectedItemColor: KostkuColors.secondaryText.withValues(alpha: 0.72),
+            selectedItemColor: c.primaryText,
+            unselectedItemColor: c.secondaryText.withValues(alpha: 0.72),
             selectedLabelStyle: const TextStyle(
               fontSize: 11.5,
               fontWeight: FontWeight.w700,
@@ -114,8 +115,10 @@ class _ExploreTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.kostkuColors;
     return RefreshIndicator(
-      color: KostkuColors.espressoBrown,
+      color: c.accent,
+      backgroundColor: c.surface,
       onRefresh: () => kostController.detectLocation(showFeedback: true),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 10, 16, 20),
@@ -123,10 +126,10 @@ class _ExploreTab extends StatelessWidget {
           // Top greeting header
           Row(
             children: [
-              const CircleAvatar(
+              CircleAvatar(
                 radius: 19,
-                backgroundColor: KostkuColors.softCreamInput,
-                backgroundImage: AssetImage('assets/images/logo.jpeg'),
+                backgroundColor: c.inputFill,
+                backgroundImage: const AssetImage('assets/images/logo.jpeg'),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -138,10 +141,10 @@ class _ExploreTab extends StatelessWidget {
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'Selamat Datang',
                         style: TextStyle(
-                          color: KostkuColors.secondaryText,
+                          color: c.secondaryText,
                           fontSize: 12,
                         ),
                       ),
@@ -152,8 +155,8 @@ class _ExploreTab extends StatelessWidget {
                               displayUser,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: KostkuColors.espressoBrown,
+                              style: TextStyle(
+                                color: c.primaryText,
                                 fontSize: 15,
                                 fontWeight: FontWeight.w800,
                               ),
@@ -185,16 +188,16 @@ class _ExploreTab extends StatelessWidget {
                 }),
               ),
               Material(
-                color: KostkuColors.ivoryCard,
-                shape: const CircleBorder(
-                  side: BorderSide(color: KostkuColors.cardBorder),
+                color: c.surface,
+                shape: CircleBorder(
+                  side: BorderSide(color: c.border),
                 ),
                 child: IconButton(
                   tooltip: 'Popup & Notifikasi',
                   onPressed: () => Get.toNamed(AppRoutes.notifications),
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.notifications_none_rounded,
-                    color: KostkuColors.espressoBrown,
+                    color: c.primaryText,
                     size: 21,
                   ),
                 ),
@@ -202,10 +205,10 @@ class _ExploreTab extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          const Text(
+          Text(
             'Temukan Kost Impianmu',
             style: TextStyle(
-              color: KostkuColors.espressoBrown,
+              color: c.primaryText,
               fontSize: 21,
               fontWeight: FontWeight.w800,
               letterSpacing: -0.3,
@@ -220,30 +223,30 @@ class _ExploreTab extends StatelessWidget {
                 child: Container(
                   height: 42,
                   decoration: BoxDecoration(
-                    color: KostkuColors.ivoryCard,
+                    color: c.surface,
                     borderRadius: BorderRadius.circular(24),
-                    border: Border.all(color: KostkuColors.cardBorder),
+                    border: Border.all(color: c.border),
                   ),
                   child: TextField(
                     controller: kostController.searchController,
                     onChanged: kostController.updateSearchQuery,
-                    style: const TextStyle(
-                      color: KostkuColors.espressoBrown,
+                    style: TextStyle(
+                      color: c.primaryText,
                       fontSize: 13,
                     ),
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       hintText: 'Cari nama kost atau lokasi...',
                       hintStyle: TextStyle(
-                        color: KostkuColors.secondaryText,
+                        color: c.secondaryText,
                         fontSize: 12.5,
                       ),
                       prefixIcon: Icon(
                         Icons.search_rounded,
-                        color: KostkuColors.secondaryText,
+                        color: c.secondaryText,
                         size: 18,
                       ),
                       border: InputBorder.none,
-                      contentPadding: EdgeInsets.symmetric(vertical: 11),
+                      contentPadding: const EdgeInsets.symmetric(vertical: 11),
                     ),
                   ),
                 ),
@@ -255,17 +258,17 @@ class _ExploreTab extends StatelessWidget {
                   clipBehavior: Clip.none,
                   children: [
                     Material(
-                      color: KostkuColors.espressoBrown,
+                      color: c.buttonBackground,
                       shape: const CircleBorder(),
                       child: InkWell(
                         customBorder: const CircleBorder(),
                         onTap: () => showKostFilterSheet(context, kostController),
-                        child: const SizedBox(
+                        child: SizedBox(
                           width: 42,
                           height: 42,
                           child: Icon(
                             Icons.tune_rounded,
-                            color: Colors.white,
+                            color: c.buttonForeground,
                             size: 19,
                           ),
                         ),
@@ -279,14 +282,16 @@ class _ExploreTab extends StatelessWidget {
                           width: 18,
                           height: 18,
                           alignment: Alignment.center,
-                          decoration: const BoxDecoration(
+                          decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: KostkuColors.caramelAccent,
+                            color: c.accent,
                           ),
                           child: Text(
                             '$count',
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: context.isDarkMode
+                                  ? KostkuColors.espressoBrown
+                                  : Colors.white,
                               fontSize: 10,
                               fontWeight: FontWeight.w800,
                             ),
@@ -314,8 +319,10 @@ class _ExploreTab extends StatelessWidget {
                   final selected = selectedType == type;
                   return Material(
                     color: selected
-                        ? KostkuColors.espressoBrown.withValues(alpha: 0.78)
-                        : KostkuColors.ivoryCard,
+                        ? (context.isDarkMode
+                            ? c.accent
+                            : KostkuColors.espressoBrown.withValues(alpha: 0.78))
+                        : c.surface,
                     borderRadius: BorderRadius.circular(20),
                     child: InkWell(
                       borderRadius: BorderRadius.circular(20),
@@ -328,9 +335,7 @@ class _ExploreTab extends StatelessWidget {
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(
-                            color: selected
-                                ? Colors.transparent
-                                : KostkuColors.cardBorder,
+                            color: selected ? Colors.transparent : c.border,
                           ),
                         ),
                         child: Center(
@@ -338,8 +343,10 @@ class _ExploreTab extends StatelessWidget {
                             type.label,
                             style: TextStyle(
                               color: selected
-                                  ? Colors.white
-                                  : KostkuColors.secondaryText,
+                                  ? (context.isDarkMode
+                                      ? KostkuColors.espressoBrown
+                                      : Colors.white)
+                                  : c.secondaryText,
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                             ),
@@ -363,8 +370,13 @@ class _ExploreTab extends StatelessWidget {
                 status == LocationFetchStatus.serviceDisabled;
 
             return Material(
-              color: KostkuColors.espressoBrown,
-              borderRadius: BorderRadius.circular(20),
+              color: c.bannerBackground,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+                side: context.isDarkMode
+                    ? BorderSide(color: c.border)
+                    : BorderSide.none,
+              ),
               child: InkWell(
                 borderRadius: BorderRadius.circular(20),
                 onTap: () => Get.toNamed(AppRoutes.map),
@@ -394,7 +406,9 @@ class _ExploreTab extends StatelessWidget {
                                 isIssue
                                     ? Icons.location_off_rounded
                                     : Icons.location_on_rounded,
-                                color: KostkuColors.softCreamInput,
+                                color: context.isDarkMode
+                                    ? c.accent
+                                    : KostkuColors.softCreamInput,
                                 size: 22,
                               ),
                       ),
@@ -407,8 +421,8 @@ class _ExploreTab extends StatelessWidget {
                               kostController.locationShortLabel.value,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: TextStyle(
+                                color: c.bannerForeground,
                                 fontSize: 14.5,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -419,7 +433,7 @@ class _ExploreTab extends StatelessWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.78),
+                                color: c.bannerForeground.withValues(alpha: 0.78),
                                 fontSize: 11.5,
                               ),
                             ),
@@ -433,15 +447,15 @@ class _ExploreTab extends StatelessWidget {
                             : () => kostController.detectLocation(
                                   showFeedback: true,
                                 ),
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.my_location_rounded,
-                          color: Colors.white70,
+                          color: c.bannerForeground.withValues(alpha: 0.78),
                           size: 19,
                         ),
                       ),
-                      const Icon(
+                      Icon(
                         Icons.arrow_forward_rounded,
-                        color: Colors.white,
+                        color: c.bannerForeground,
                         size: 20,
                       ),
                     ],
@@ -462,15 +476,15 @@ class _ExploreTab extends StatelessWidget {
               margin: const EdgeInsets.only(top: 10),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
-                color: KostkuColors.errorBackground,
+                color: c.errorBackground,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: KostkuColors.errorBorder),
+                border: Border.all(color: c.errorBorder),
               ),
               child: Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.info_outline_rounded,
-                    color: KostkuColors.errorText,
+                    color: c.errorText,
                     size: 18,
                   ),
                   const SizedBox(width: 8),
@@ -478,8 +492,8 @@ class _ExploreTab extends StatelessWidget {
                     child: Text(
                       kostController.locationMessage.value ??
                           'Izin lokasi ditolak. Menampilkan kost Surabaya.',
-                      style: const TextStyle(
-                        color: KostkuColors.errorText,
+                      style: TextStyle(
+                        color: c.errorText,
                         fontSize: 11.5,
                         height: 1.35,
                       ),
@@ -506,8 +520,8 @@ class _ExploreTab extends StatelessWidget {
                       status == LocationFetchStatus.denied
                           ? 'Izinkan'
                           : 'Atur',
-                      style: const TextStyle(
-                        color: KostkuColors.errorText,
+                      style: TextStyle(
+                        color: c.errorText,
                         fontSize: 12,
                         fontWeight: FontWeight.w800,
                       ),
@@ -523,10 +537,10 @@ class _ExploreTab extends StatelessWidget {
           // Section header
           Row(
             children: [
-              const Text(
+              Text(
                 'Kost Rekomendasi',
                 style: TextStyle(
-                  color: KostkuColors.espressoBrown,
+                  color: c.primaryText,
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
                 ),
@@ -539,15 +553,15 @@ class _ExploreTab extends StatelessWidget {
                   minimumSize: Size.zero,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
-                icon: const Icon(
+                icon: Icon(
                   Icons.add_circle_outline_rounded,
                   size: 16,
-                  color: KostkuColors.caramelAccent,
+                  color: c.accent,
                 ),
-                label: const Text(
+                label: Text(
                   'Tambah',
                   style: TextStyle(
-                    color: KostkuColors.caramelAccent,
+                    color: c.accent,
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
                   ),
@@ -573,8 +587,8 @@ class _ExploreTab extends StatelessWidget {
                     kostController.activeFilterCount > 0
                         ? 'Reset filter'
                         : 'Lihat peta',
-                    style: const TextStyle(
-                      color: KostkuColors.secondaryText,
+                    style: TextStyle(
+                      color: c.secondaryText,
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                     ),
@@ -592,32 +606,32 @@ class _ExploreTab extends StatelessWidget {
               return Container(
                 padding: const EdgeInsets.all(28),
                 decoration: BoxDecoration(
-                  color: KostkuColors.ivoryCard,
+                  color: c.surface,
                   borderRadius: BorderRadius.circular(22),
-                  border: Border.all(color: KostkuColors.cardBorder),
+                  border: Border.all(color: c.border),
                 ),
                 child: Column(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.search_off_rounded,
                       size: 40,
-                      color: KostkuColors.secondaryText,
+                      color: c.secondaryText,
                     ),
                     const SizedBox(height: 10),
-                    const Text(
+                    Text(
                       'Tidak ada kost yang cocok',
                       style: TextStyle(
-                        color: KostkuColors.espressoBrown,
+                        color: c.primaryText,
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
                     const SizedBox(height: 6),
-                    const Text(
+                    Text(
                       'Coba ubah filter area Surabaya atau rentang harga.',
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        color: KostkuColors.secondaryText,
+                        color: c.secondaryText,
                         fontSize: 12.5,
                       ),
                     ),
@@ -659,22 +673,23 @@ class _FavoriteTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.kostkuColors;
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
       children: [
-        const Text(
+        Text(
           'Kost Favorit',
           style: TextStyle(
-            color: KostkuColors.espressoBrown,
+            color: c.primaryText,
             fontSize: 23,
             fontWeight: FontWeight.w800,
           ),
         ),
         const SizedBox(height: 4),
-        const Text(
+        Text(
           'Kost pilihanmu di area Surabaya yang disimpan.',
           style: TextStyle(
-            color: KostkuColors.secondaryText,
+            color: c.secondaryText,
             fontSize: 13,
           ),
         ),
@@ -685,32 +700,32 @@ class _FavoriteTab extends StatelessWidget {
             return Container(
               padding: const EdgeInsets.all(28),
               decoration: BoxDecoration(
-                color: KostkuColors.ivoryCard,
+                color: c.surface,
                 borderRadius: BorderRadius.circular(22),
-                border: Border.all(color: KostkuColors.cardBorder),
+                border: Border.all(color: c.border),
               ),
               child: Column(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.favorite_border_rounded,
                     size: 42,
-                    color: KostkuColors.caramelAccent,
+                    color: c.accent,
                   ),
                   const SizedBox(height: 10),
-                  const Text(
+                  Text(
                     'Belum ada kost favorit',
                     style: TextStyle(
-                      color: KostkuColors.espressoBrown,
+                      color: c.primaryText,
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                   const SizedBox(height: 6),
-                  const Text(
+                  Text(
                     'Ketuk ikon hati pada kartu kost di Beranda untuk menyimpannya.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: KostkuColors.secondaryText,
+                      color: c.secondaryText,
                       fontSize: 12.5,
                     ),
                   ),
@@ -750,22 +765,23 @@ class _BookingTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.kostkuColors;
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
       children: [
-        const Text(
+        Text(
           'Pesanan Saya',
           style: TextStyle(
-            color: KostkuColors.espressoBrown,
+            color: c.primaryText,
             fontSize: 23,
             fontWeight: FontWeight.w800,
           ),
         ),
         const SizedBox(height: 4),
-        const Text(
+        Text(
           'Riwayat pengajuan sewa kost yang kamu kirim.',
           style: TextStyle(
-            color: KostkuColors.secondaryText,
+            color: c.secondaryText,
             fontSize: 13,
           ),
         ),
@@ -776,32 +792,32 @@ class _BookingTab extends StatelessWidget {
             return Container(
               padding: const EdgeInsets.all(28),
               decoration: BoxDecoration(
-                color: KostkuColors.ivoryCard,
+                color: c.surface,
                 borderRadius: BorderRadius.circular(22),
-                border: Border.all(color: KostkuColors.cardBorder),
+                border: Border.all(color: c.border),
               ),
-              child: const Column(
+              child: Column(
                 children: [
                   Icon(
                     Icons.receipt_long_outlined,
                     size: 42,
-                    color: KostkuColors.caramelAccent,
+                    color: c.accent,
                   ),
-                  SizedBox(height: 10),
+                  const SizedBox(height: 10),
                   Text(
                     'Belum ada pesanan',
                     style: TextStyle(
-                      color: KostkuColors.espressoBrown,
+                      color: c.primaryText,
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                  SizedBox(height: 6),
+                  const SizedBox(height: 6),
                   Text(
                     'Pilih kost di Beranda atau Peta lalu ketuk Ajukan Booking.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: KostkuColors.secondaryText,
+                      color: c.secondaryText,
                       fontSize: 12.5,
                     ),
                   ),
@@ -817,9 +833,9 @@ class _BookingTab extends StatelessWidget {
                     margin: const EdgeInsets.only(bottom: 12),
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: KostkuColors.ivoryCard,
+                      color: c.surface,
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: KostkuColors.cardBorder),
+                      border: Border.all(color: c.border),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -843,8 +859,8 @@ class _BookingTab extends StatelessWidget {
                                 children: [
                                   Text(
                                     record.kostName,
-                                    style: const TextStyle(
-                                      color: KostkuColors.espressoBrown,
+                                    style: TextStyle(
+                                      color: c.primaryText,
                                       fontSize: 14.5,
                                       fontWeight: FontWeight.w800,
                                     ),
@@ -852,16 +868,16 @@ class _BookingTab extends StatelessWidget {
                                   const SizedBox(height: 2),
                                   Text(
                                     '${record.area} • Masuk: ${record.checkInDate} (${record.durationMonths} bln)',
-                                    style: const TextStyle(
-                                      color: KostkuColors.secondaryText,
+                                    style: TextStyle(
+                                      color: c.secondaryText,
                                       fontSize: 11.5,
                                     ),
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
                                     'Total: ${KostController.formatRupiah(record.totalPrice)}',
-                                    style: const TextStyle(
-                                      color: KostkuColors.espressoBrown,
+                                    style: TextStyle(
+                                      color: c.primaryText,
                                       fontSize: 12.5,
                                       fontWeight: FontWeight.w700,
                                     ),
@@ -872,8 +888,8 @@ class _BookingTab extends StatelessWidget {
                                       'Catatan: ${record.notes}',
                                       maxLines: 2,
                                       overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        color: KostkuColors.secondaryText,
+                                      style: TextStyle(
+                                        color: c.secondaryText,
                                         fontSize: 11,
                                       ),
                                     ),
@@ -895,15 +911,15 @@ class _BookingTab extends StatelessWidget {
                                     vertical: 4,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: KostkuColors.softCreamInput,
+                                    color: c.inputFill,
                                     borderRadius: BorderRadius.circular(10),
                                   ),
                                   child: Text(
                                     record.status,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      color: KostkuColors.caramelAccent,
+                                    style: TextStyle(
+                                      color: c.accent,
                                       fontSize: 10.5,
                                       fontWeight: FontWeight.w700,
                                     ),
@@ -920,20 +936,20 @@ class _BookingTab extends StatelessWidget {
                                 controller,
                                 existing: record,
                               ),
-                              icon: const Icon(
+                              icon: Icon(
                                 Icons.edit_outlined,
                                 size: 18,
-                                color: KostkuColors.espressoBrown,
+                                color: c.primaryText,
                               ),
                             ),
                             IconButton(
                               tooltip: 'Hapus Pesanan',
                               visualDensity: VisualDensity.compact,
                               onPressed: () => controller.deleteBooking(record),
-                              icon: const Icon(
+                              icon: Icon(
                                 Icons.delete_outline_rounded,
                                 size: 18,
-                                color: KostkuColors.errorText,
+                                color: c.errorText,
                               ),
                             ),
                           ],
@@ -961,6 +977,7 @@ class _ProfileTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.kostkuColors;
     final settingsController = Get.isRegistered<SettingsController>()
         ? Get.find<SettingsController>()
         : null;
@@ -968,10 +985,10 @@ class _ProfileTab extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
       children: [
-        const Text(
+        Text(
           'Profil Akun',
           style: TextStyle(
-            color: KostkuColors.espressoBrown,
+            color: c.primaryText,
             fontSize: 23,
             fontWeight: FontWeight.w800,
           ),
@@ -980,9 +997,9 @@ class _ProfileTab extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            color: KostkuColors.ivoryCard,
+            color: c.surface,
             borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: KostkuColors.cardBorder),
+            border: Border.all(color: c.border),
           ),
           child: Obx(() {
             final name = authController.userName.value ??
@@ -992,10 +1009,10 @@ class _ProfileTab extends StatelessWidget {
             final role = authController.userRole.value;
             return Row(
               children: [
-                const CircleAvatar(
+                CircleAvatar(
                   radius: 28,
-                  backgroundColor: KostkuColors.softCreamInput,
-                  backgroundImage: AssetImage('assets/images/logo.jpeg'),
+                  backgroundColor: c.inputFill,
+                  backgroundImage: const AssetImage('assets/images/logo.jpeg'),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -1004,8 +1021,8 @@ class _ProfileTab extends StatelessWidget {
                     children: [
                       Text(
                         name,
-                        style: const TextStyle(
-                          color: KostkuColors.espressoBrown,
+                        style: TextStyle(
+                          color: c.primaryText,
                           fontSize: 16,
                           fontWeight: FontWeight.w800,
                         ),
@@ -1013,8 +1030,8 @@ class _ProfileTab extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         email,
-                        style: const TextStyle(
-                          color: KostkuColors.secondaryText,
+                        style: TextStyle(
+                          color: c.secondaryText,
                           fontSize: 12.5,
                         ),
                       ),
@@ -1046,10 +1063,10 @@ class _ProfileTab extends StatelessWidget {
         ),
         const SizedBox(height: 14),
         Material(
-          color: KostkuColors.ivoryCard,
+          color: c.surface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(22),
-            side: const BorderSide(color: KostkuColors.cardBorder),
+            side: BorderSide(color: c.border),
           ),
           clipBehavior: Clip.antiAlias,
           child: Column(
@@ -1060,31 +1077,49 @@ class _ProfileTab extends StatelessWidget {
                     kostController.isFromGps.value
                         ? Icons.gps_fixed_rounded
                         : Icons.location_on_outlined,
-                    color: KostkuColors.caramelAccent,
+                    color: c.accent,
                   ),
-                  title: const Text(
+                  title: Text(
                     'Lokasi GPS Saat Ini',
-                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                    style: TextStyle(
+                      color: c.primaryText,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 14,
+                    ),
                   ),
                   subtitle: Text(
                     kostController.locationFullAddress.value,
-                    style: const TextStyle(fontSize: 12),
+                    style: TextStyle(
+                      color: c.secondaryText,
+                      fontSize: 12,
+                    ),
                   ),
-                  trailing: const Icon(Icons.refresh_rounded, size: 20),
+                  trailing: Icon(
+                    Icons.refresh_rounded,
+                    size: 20,
+                    color: c.primaryText,
+                  ),
                   onTap: () => kostController.detectLocation(showFeedback: true),
                 ),
               ),
-              const Divider(height: 1, color: KostkuColors.cardBorder),
+              Divider(height: 1, color: c.border),
               ListTile(
-                leading: const Icon(
+                leading: Icon(
                   Icons.map_outlined,
-                  color: KostkuColors.espressoBrown,
+                  color: c.primaryText,
                 ),
-                title: const Text(
+                title: Text(
                   'Peta Lokasi Kost Surabaya',
-                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                  style: TextStyle(
+                    color: c.primaryText,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 14,
+                  ),
                 ),
-                trailing: const Icon(Icons.chevron_right_rounded),
+                trailing: Icon(
+                  Icons.chevron_right_rounded,
+                  color: c.secondaryText,
+                ),
                 onTap: () => Get.toNamed(AppRoutes.map),
               ),
               Obx(() {
@@ -1094,36 +1129,47 @@ class _ProfileTab extends StatelessWidget {
                 return Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Divider(height: 1, color: KostkuColors.cardBorder),
+                    Divider(height: 1, color: c.border),
                     ListTile(
-                      leading: const Icon(
+                      leading: Icon(
                         Icons.storage_rounded,
-                        color: KostkuColors.caramelAccent,
+                        color: c.accent,
                       ),
-                      title: const Text(
+                      title: Text(
                         'Lihat Database SQLite',
                         style: TextStyle(
+                          color: c.primaryText,
                           fontWeight: FontWeight.w700,
                           fontSize: 14,
                         ),
                       ),
-                      subtitle: const Text(
+                      subtitle: Text(
                         'kostku_local.db • tabel kost, users, favorites, bookings',
-                        style: TextStyle(fontSize: 12),
+                        style: TextStyle(
+                          color: c.secondaryText,
+                          fontSize: 12,
+                        ),
                       ),
-                      trailing: const Icon(Icons.chevron_right_rounded),
+                      trailing: Icon(
+                        Icons.chevron_right_rounded,
+                        color: c.secondaryText,
+                      ),
                       onTap: () => Get.toNamed(AppRoutes.databaseInspector),
                     ),
                   ],
                 );
               }),
               if (settingsController != null) ...[
-                const Divider(height: 1, color: KostkuColors.cardBorder),
+                Divider(height: 1, color: c.border),
                 Obx(
                   () => SwitchListTile(
-                    title: const Text(
+                    title: Text(
                       'Mode Gelap',
-                      style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                      style: TextStyle(
+                        color: c.primaryText,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 14,
+                      ),
                     ),
                     value: settingsController.isDark.value,
                     onChanged: settingsController.toggleTheme,
@@ -1137,8 +1183,8 @@ class _ProfileTab extends StatelessWidget {
         OutlinedButton.icon(
           onPressed: authController.logout,
           style: OutlinedButton.styleFrom(
-            foregroundColor: KostkuColors.caramelAccent,
-            side: const BorderSide(color: KostkuColors.caramelAccent),
+            foregroundColor: c.accent,
+            side: BorderSide(color: c.accent),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(28),
             ),
