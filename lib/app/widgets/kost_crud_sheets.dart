@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import '../controllers/kost_controller.dart';
 import '../models/kost_model.dart';
+import '../services/image_picker_service.dart';
 import '../theme/kostku_theme.dart';
+import 'kost_image_view.dart';
 
 /// Bottom sheet form Create & Update data Kost ke SQLite.
 Future<void> showKostFormSheet(
   BuildContext context,
   KostController controller, {
   KostModel? existing,
+  KostImagePickerService? imagePickerService,
 }) async {
   await showModalBottomSheet<void>(
     context: context,
@@ -16,6 +20,7 @@ Future<void> showKostFormSheet(
     builder: (ctx) => _KostFormSheet(
       controller: controller,
       existing: existing,
+      imagePickerService: imagePickerService,
     ),
   );
 }
@@ -42,10 +47,12 @@ Future<void> showBookingFormSheet(
 class _KostFormSheet extends StatefulWidget {
   final KostController controller;
   final KostModel? existing;
+  final KostImagePickerService? imagePickerService;
 
   const _KostFormSheet({
     required this.controller,
     this.existing,
+    this.imagePickerService,
   });
 
   @override
@@ -54,6 +61,7 @@ class _KostFormSheet extends StatefulWidget {
 
 class _KostFormSheetState extends State<_KostFormSheet> {
   final _formKey = GlobalKey<FormState>();
+  late final KostImagePickerService _imagePickerService;
   late final TextEditingController _nameCtrl;
   late final TextEditingController _addressCtrl;
   late final TextEditingController _landmarkCtrl;
@@ -64,6 +72,8 @@ class _KostFormSheetState extends State<_KostFormSheet> {
   late KostType _selectedType;
   late String _selectedArea;
   late String _selectedImage;
+  bool _isPickingImage = false;
+  String? _imageError;
 
   static const _imageChoices = [
     'assets/images/kost_modern.jpg',
@@ -76,6 +86,8 @@ class _KostFormSheetState extends State<_KostFormSheet> {
   @override
   void initState() {
     super.initState();
+    _imagePickerService =
+        widget.imagePickerService ?? KostImagePickerService();
     final e = widget.existing;
     _nameCtrl = TextEditingController(text: e?.name ?? '');
     _addressCtrl = TextEditingController(text: e?.address ?? '');
@@ -109,6 +121,27 @@ class _KostFormSheetState extends State<_KostFormSheet> {
     _roomsCtrl.dispose();
     _descCtrl.dispose();
     super.dispose();
+  }
+
+  Future<void> _pickImage(ImageSource source) async {
+    if (_isPickingImage) return;
+    setState(() {
+      _isPickingImage = true;
+      _imageError = null;
+    });
+
+    final result = await _imagePickerService.pickImage(source);
+    if (!mounted) return;
+
+    setState(() {
+      _isPickingImage = false;
+      if (result.isSuccess && result.dataUri != null) {
+        _selectedImage = result.dataUri!;
+        _imageError = null;
+      } else if (result.status != PickImageStatus.cancelled) {
+        _imageError = result.message ?? 'Gagal memilih gambar.';
+      }
+    });
   }
 
   Future<void> _submit() async {
@@ -147,15 +180,16 @@ class _KostFormSheetState extends State<_KostFormSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.kostkuColors;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
     return Container(
       padding: EdgeInsets.only(bottom: bottomInset),
       constraints: BoxConstraints(
         maxHeight: MediaQuery.of(context).size.height * 0.9,
       ),
-      decoration: const BoxDecoration(
-        color: KostkuColors.warmCream,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      decoration: BoxDecoration(
+        color: c.background,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -166,14 +200,14 @@ class _KostFormSheetState extends State<_KostFormSheet> {
               children: [
                 IconButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  icon: const Icon(Icons.close_rounded),
+                  icon: Icon(Icons.close_rounded, color: c.primaryText),
                 ),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
                     _isEdit ? 'Edit Data Kost' : 'Tambah Kost Baru',
-                    style: const TextStyle(
-                      color: KostkuColors.espressoBrown,
+                    style: TextStyle(
+                      color: c.primaryText,
                       fontSize: 17,
                       fontWeight: FontWeight.w800,
                     ),
@@ -182,7 +216,7 @@ class _KostFormSheetState extends State<_KostFormSheet> {
               ],
             ),
           ),
-          const Divider(height: 1, color: KostkuColors.cardBorder),
+          Divider(height: 1, color: c.border),
           Flexible(
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
@@ -299,37 +333,192 @@ class _KostFormSheetState extends State<_KostFormSheet> {
                       hint: 'Deskripsi fasilitas & lingkungan',
                       maxLines: 2,
                     ),
-                    const SizedBox(height: 12),
-                    const Text(
-                      'Pilih Foto Sampul',
+                    const SizedBox(height: 14),
+                    Text(
+                      'Foto Sampul Kost',
                       style: TextStyle(
-                        color: KostkuColors.espressoBrown,
+                        color: c.primaryText,
                         fontSize: 12.5,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
                     const SizedBox(height: 8),
+                    Stack(
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(16),
+                          child: Container(
+                            width: double.infinity,
+                            height: 158,
+                            decoration: BoxDecoration(
+                              border: Border.all(color: c.border),
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            child: KostImageView(
+                              source: _selectedImage,
+                              width: double.infinity,
+                              height: 158,
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                        ),
+                        Positioned(
+                          top: 8,
+                          left: 8,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: KostkuColors.espressoBrown
+                                  .withValues(alpha: 0.85),
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: Text(
+                              KostImageView.isCustomImage(_selectedImage)
+                                  ? 'Foto Kustom'
+                                  : 'Template Bawaan',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: SizedBox(
+                            height: 44,
+                            child: ElevatedButton.icon(
+                              onPressed: _isPickingImage
+                                  ? null
+                                  : () => _pickImage(ImageSource.camera),
+                              icon: _isPickingImage
+                                  ? const SizedBox(
+                                      width: 16,
+                                      height: 16,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: Colors.white,
+                                      ),
+                                    )
+                                  : const Icon(
+                                      Icons.camera_alt_rounded,
+                                      size: 18,
+                                    ),
+                              label: const Text(
+                                'Ambil Foto',
+                                style: TextStyle(fontSize: 13),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: SizedBox(
+                            height: 44,
+                            child: OutlinedButton.icon(
+                              onPressed: _isPickingImage
+                                  ? null
+                                  : () => _pickImage(ImageSource.gallery),
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: c.primaryText,
+                                side: BorderSide(color: c.border, width: 1.2),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(28),
+                                ),
+                              ),
+                              icon: const Icon(
+                                Icons.photo_library_rounded,
+                                size: 18,
+                              ),
+                              label: const Text(
+                                'Pilih Galeri',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (_imageError != null) ...[
+                      const SizedBox(height: 8),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
+                        decoration: BoxDecoration(
+                          color: c.errorBackground,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: c.errorBorder),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.info_outline_rounded,
+                              size: 16,
+                              color: c.errorText,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                _imageError!,
+                                style: TextStyle(
+                                  color: c.errorText,
+                                  fontSize: 11.5,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 10),
+                    Text(
+                      'Atau pilih template bawaan',
+                      style: TextStyle(
+                        color: c.secondaryText,
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
                     Row(
                       children: _imageChoices.map((path) {
                         final selected = path == _selectedImage;
                         return Expanded(
                           child: GestureDetector(
-                            onTap: () => setState(() => _selectedImage = path),
+                            onTap: () => setState(() {
+                              _selectedImage = path;
+                              _imageError = null;
+                            }),
                             child: Container(
                               margin: const EdgeInsets.only(right: 8),
                               height: 54,
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(12),
                                 border: Border.all(
-                                  color: selected
-                                      ? KostkuColors.espressoBrown
-                                      : KostkuColors.cardBorder,
+                                  color: selected ? c.accent : c.border,
                                   width: selected ? 2.2 : 1,
                                 ),
                               ),
                               child: ClipRRect(
                                 borderRadius: BorderRadius.circular(10),
-                                child: Image.asset(path, fit: BoxFit.cover),
+                                child: KostImageView(
+                                  source: path,
+                                  fit: BoxFit.cover,
+                                ),
                               ),
                             ),
                           ),
@@ -438,6 +627,7 @@ class _BookingFormSheetState extends State<_BookingFormSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.kostkuColors;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
     final title = _isEdit
         ? 'Edit Pesanan (${widget.existing!.kostName})'
@@ -447,9 +637,9 @@ class _BookingFormSheetState extends State<_BookingFormSheet> {
 
     return Container(
       padding: EdgeInsets.only(bottom: bottomInset),
-      decoration: const BoxDecoration(
-        color: KostkuColors.warmCream,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      decoration: BoxDecoration(
+        color: c.background,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
       ),
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
@@ -464,8 +654,8 @@ class _BookingFormSheetState extends State<_BookingFormSheet> {
                   Expanded(
                     child: Text(
                       title,
-                      style: const TextStyle(
-                        color: KostkuColors.espressoBrown,
+                      style: TextStyle(
+                        color: c.primaryText,
                         fontSize: 17,
                         fontWeight: FontWeight.w800,
                       ),
@@ -473,7 +663,7 @@ class _BookingFormSheetState extends State<_BookingFormSheet> {
                   ),
                   IconButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.close_rounded),
+                    icon: Icon(Icons.close_rounded, color: c.primaryText),
                   ),
                 ],
               ),
@@ -487,10 +677,10 @@ class _BookingFormSheetState extends State<_BookingFormSheet> {
                     : null,
               ),
               const SizedBox(height: 12),
-              const Text(
+              Text(
                 'Durasi Sewa',
                 style: TextStyle(
-                  color: KostkuColors.espressoBrown,
+                  color: c.primaryText,
                   fontSize: 12.5,
                   fontWeight: FontWeight.w700,
                 ),
@@ -503,11 +693,10 @@ class _BookingFormSheetState extends State<_BookingFormSheet> {
                   return ChoiceChip(
                     label: Text('$months Bulan'),
                     selected: selected,
-                    selectedColor: KostkuColors.espressoBrown,
-                    backgroundColor: KostkuColors.ivoryCard,
+                    selectedColor: c.buttonBackground,
+                    backgroundColor: c.surface,
                     labelStyle: TextStyle(
-                      color:
-                          selected ? Colors.white : KostkuColors.espressoBrown,
+                      color: selected ? c.buttonForeground : c.primaryText,
                       fontWeight: FontWeight.w600,
                       fontSize: 12.5,
                     ),
@@ -542,16 +731,16 @@ class _BookingFormSheetState extends State<_BookingFormSheet> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: KostkuColors.ivoryCard,
+                  color: c.surface,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: KostkuColors.cardBorder),
+                  border: Border.all(color: c.border),
                 ),
                 child: Row(
                   children: [
-                    const Text(
+                    Text(
                       'Estimasi Total:',
                       style: TextStyle(
-                        color: KostkuColors.secondaryText,
+                        color: c.secondaryText,
                         fontSize: 13,
                       ),
                     ),
@@ -560,8 +749,8 @@ class _BookingFormSheetState extends State<_BookingFormSheet> {
                       KostController.formatRupiah(
                         pricePerMonth * _durationMonths,
                       ),
-                      style: const TextStyle(
-                        color: KostkuColors.espressoBrown,
+                      style: TextStyle(
+                        color: c.primaryText,
                         fontSize: 15.5,
                         fontWeight: FontWeight.w800,
                       ),
@@ -607,13 +796,14 @@ class _SheetTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.kostkuColors;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           label,
-          style: const TextStyle(
-            color: KostkuColors.espressoBrown,
+          style: TextStyle(
+            color: c.primaryText,
             fontSize: 12.5,
             fontWeight: FontWeight.w700,
           ),
@@ -624,25 +814,26 @@ class _SheetTextField extends StatelessWidget {
           keyboardType: keyboardType,
           maxLines: maxLines,
           validator: validator,
-          style: const TextStyle(
-            color: KostkuColors.espressoBrown,
+          style: TextStyle(
+            color: c.primaryText,
             fontSize: 13.5,
           ),
           decoration: InputDecoration(
             hintText: hint,
+            hintStyle: TextStyle(color: c.secondaryText),
             filled: true,
-            fillColor: KostkuColors.softCreamInput,
+            fillColor: c.inputFill,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 14,
               vertical: 12,
             ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(color: KostkuColors.cardBorder),
+              borderSide: BorderSide(color: c.border),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(color: KostkuColors.cardBorder),
+              borderSide: BorderSide(color: c.border),
             ),
           ),
         ),
@@ -666,13 +857,14 @@ class _DropdownBox<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.kostkuColors;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           label,
-          style: const TextStyle(
-            color: KostkuColors.espressoBrown,
+          style: TextStyle(
+            color: c.primaryText,
             fontSize: 12.5,
             fontWeight: FontWeight.w700,
           ),
@@ -683,20 +875,25 @@ class _DropdownBox<T> extends StatelessWidget {
           items: items,
           onChanged: onChanged,
           isExpanded: true,
+          dropdownColor: c.surface,
+          style: TextStyle(
+            color: c.primaryText,
+            fontSize: 13.5,
+          ),
           decoration: InputDecoration(
             filled: true,
-            fillColor: KostkuColors.softCreamInput,
+            fillColor: c.inputFill,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 12,
               vertical: 10,
             ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(color: KostkuColors.cardBorder),
+              borderSide: BorderSide(color: c.border),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(color: KostkuColors.cardBorder),
+              borderSide: BorderSide(color: c.border),
             ),
           ),
         ),

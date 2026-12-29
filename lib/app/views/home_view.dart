@@ -10,6 +10,7 @@ import '../services/location_service.dart';
 import '../theme/kostku_theme.dart';
 import '../widgets/kost_card.dart';
 import '../widgets/kost_crud_sheets.dart';
+import '../widgets/kost_image_view.dart';
 import 'kost_filter_sheet.dart';
 
 class HomeView extends StatelessWidget {
@@ -845,8 +846,8 @@ class _BookingTab extends StatelessWidget {
                           children: [
                             ClipRRect(
                               borderRadius: BorderRadius.circular(14),
-                              child: Image.asset(
-                                record.imageAsset,
+                              child: KostImageView(
+                                source: record.imageAsset,
                                 width: 64,
                                 height: 64,
                                 fit: BoxFit.cover,

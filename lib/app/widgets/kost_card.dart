@@ -4,6 +4,7 @@ import '../controllers/kost_controller.dart';
 import '../models/kost_model.dart';
 import '../theme/kostku_theme.dart';
 import 'kost_crud_sheets.dart';
+import 'kost_image_view.dart';
 
 class KostCard extends StatelessWidget {
   final KostModel kost;
@@ -56,20 +57,10 @@ class KostCard extends StatelessWidget {
                       child: SizedBox(
                         height: 145,
                         width: double.infinity,
-                        child: Image.asset(
-                          kost.imageAsset,
+                        child: KostImageView(
+                          source: kost.imageAsset,
                           width: double.infinity,
                           fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) => Container(
-                            color: c.inputFill,
-                            child: Center(
-                              child: Icon(
-                                Icons.home_rounded,
-                                size: 36,
-                                color: c.accent,
-                              ),
-                            ),
-                          ),
                         ),
                       ),
                     ),
@@ -313,15 +304,64 @@ Future<void> showKostDetailSheet(
                     controller: scrollController,
                     padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
                     children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(20),
-                        child: AspectRatio(
-                          aspectRatio: 16 / 9.5,
-                          child: Image.asset(
-                            kost.imageAsset,
-                            fit: BoxFit.cover,
+                      Stack(
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(20),
+                            child: AspectRatio(
+                              aspectRatio: 16 / 9.5,
+                              child: KostImageView(
+                                source: kost.imageAsset,
+                                fit: BoxFit.cover,
+                              ),
+                            ),
                           ),
-                        ),
+                          Positioned(
+                            right: 10,
+                            bottom: 10,
+                            child: Material(
+                              color: KostkuColors.espressoBrown
+                                  .withValues(alpha: 0.88),
+                              borderRadius: BorderRadius.circular(20),
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(20),
+                                onTap: () {
+                                  Navigator.of(ctx).pop();
+                                  showKostFormSheet(
+                                    context,
+                                    controller,
+                                    existing: kost,
+                                  );
+                                },
+                                child: const Padding(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 7,
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        Icons.camera_alt_rounded,
+                                        size: 14,
+                                        color: Colors.white,
+                                      ),
+                                      SizedBox(width: 6),
+                                      Text(
+                                        'Ganti Foto',
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 11.5,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                       const SizedBox(height: 14),
                       Row(

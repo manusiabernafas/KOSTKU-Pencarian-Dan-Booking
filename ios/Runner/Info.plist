@@ -30,6 +30,10 @@
 	<string>KostKu membutuhkan akses lokasi untuk menampilkan jarak dan kost terdekat di sekitar Anda di Surabaya.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>KostKu membutuhkan akses lokasi untuk menampilkan peta dan jarak kost terdekat.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>KostKu membutuhkan akses kamera untuk mengambil foto kamar kost secara langsung.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>KostKu membutuhkan akses galeri untuk memilih foto kamar kost.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

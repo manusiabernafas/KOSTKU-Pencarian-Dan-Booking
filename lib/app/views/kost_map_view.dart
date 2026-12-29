@@ -8,6 +8,7 @@ import '../routes/app_routes.dart';
 import '../services/location_service.dart';
 import '../theme/kostku_theme.dart';
 import '../widgets/kost_card.dart';
+import '../widgets/kost_image_view.dart';
 import 'kost_filter_sheet.dart';
 
 /// Layar "07 - Peta Lokasi Kost" responsif untuk mobile dan desktop/web,
@@ -732,8 +733,8 @@ class _BottomKostPreviewPanel extends StatelessWidget {
             children: [
               ClipRRect(
                 borderRadius: BorderRadius.circular(12),
-                child: Image.asset(
-                  kost.imageAsset,
+                child: KostImageView(
+                  source: kost.imageAsset,
                   width: 48,
                   height: 48,
                   fit: BoxFit.cover,
@@ -794,8 +795,8 @@ class _BottomKostPreviewPanel extends StatelessWidget {
               children: [
                 ClipRRect(
                   borderRadius: BorderRadius.circular(14),
-                  child: Image.asset(
-                    kost.imageAsset,
+                  child: KostImageView(
+                    source: kost.imageAsset,
                     width: 74,
                     height: 74,
                     fit: BoxFit.cover,
@@ -978,8 +979,8 @@ class _DesktopKostSidebar extends StatelessWidget {
                         children: [
                           ClipRRect(
                             borderRadius: BorderRadius.circular(12),
-                            child: Image.asset(
-                              kost.imageAsset,
+                            child: KostImageView(
+                              source: kost.imageAsset,
                               width: 68,
                               height: 68,
                               fit: BoxFit.cover,
