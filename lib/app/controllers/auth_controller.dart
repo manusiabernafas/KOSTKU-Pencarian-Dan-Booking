@@ -3,9 +3,11 @@ import 'package:get/get.dart';
 import '../models/kostku_role.dart';
 import '../routes/app_routes.dart';
 import '../services/auth_service.dart';
+import 'kost_controller.dart';
 
 /// Controller autentikasi global Kostku dengan penyimpanan token aman
-/// menggunakan [FlutterSecureStorage].
+/// menggunakan [FlutterSecureStorage] dan dukungan akun lokal di SQLite
+/// agar semua email (seperti Gmail) dapat mendaftar dan login.
 class AuthController extends GetxController {
   static const String tokenKey = 'kostku_auth_token';
   static const String nameKey = 'kostku_user_name';
@@ -16,12 +18,24 @@ class AuthController extends GetxController {
 
   final FlutterSecureStorage _storage;
   final AuthService _authService;
+  final KostDatabaseHelper? _customDbHelper;
 
   AuthController({
     FlutterSecureStorage? storage,
     AuthService? authService,
+    KostDatabaseHelper? databaseHelper,
   })  : _storage = storage ?? const FlutterSecureStorage(),
-        _authService = authService ?? AuthService();
+        _authService = authService ?? AuthService(),
+        _customDbHelper = databaseHelper;
+
+  KostDatabaseHelper? _resolveOrCreateDbHelper() {
+    if (_customDbHelper != null) return _customDbHelper;
+    if (Get.isRegistered<KostController>()) {
+      return Get.find<KostController>().databaseHelper;
+    }
+    if (Get.testMode) return null;
+    return KostDatabaseHelper();
+  }
 
   final token = RxnString();
   final userName = RxnString();
@@ -63,7 +77,8 @@ class AuthController extends GetxController {
     errorMessage.value = null;
   }
 
-  /// Login pengguna melalui [AuthService] dan menyimpan token di [FlutterSecureStorage].
+  /// Login pengguna melalui akun lokal SQLite (jika terdaftar) atau [AuthService],
+  /// lalu menyimpan token di [FlutterSecureStorage].
   ///
   /// Akun test ReqRes: `eve.holt@reqres.in` / `cityslicka`.
   Future<bool> login({
@@ -74,15 +89,53 @@ class AuthController extends GetxController {
     clearError();
     isLoading.value = true;
     try {
+      final normalizedEmail = email.trim();
+
+      // 1. Cek akun lokal yang terdaftar di SQLite (mendukung semua email, mis. Gmail).
+      final db = _resolveOrCreateDbHelper();
+      if (db != null) {
+        try {
+          final existingLocal = await db.findUserByEmail(normalizedEmail);
+          if (existingLocal != null) {
+            final verified = await db.authenticateLocalUser(
+              email: normalizedEmail,
+              password: password,
+            );
+            if (verified == null) {
+              errorMessage.value =
+                  'Email atau kata sandi tidak sesuai. Silakan periksa kembali data masukmu.';
+              return false;
+            }
+
+            final storedRole = KostkuRole.fromStorage(
+              verified['role']?.toString(),
+            );
+            await _persistSession(
+              newToken:
+                  'kostku_local_${DateTime.now().millisecondsSinceEpoch}',
+              name: verified['name']?.toString(),
+              phone: verified['phone']?.toString(),
+              email: normalizedEmail,
+              role: storedRole,
+              property: verified['property_name']?.toString(),
+            );
+            return true;
+          }
+        } catch (_) {
+          // Jika SQLite belum siap, lanjut ke AuthService.
+        }
+      }
+
+      // 2. Fallback ke AuthService (ReqRes API).
       final result = await _authService.login(
-        email: email,
+        email: normalizedEmail,
         password: password,
       );
 
       if (result.success && result.token != null) {
         await _persistSession(
           newToken: result.token!,
-          email: email.trim(),
+          email: normalizedEmail,
           role: role,
         );
         return true;
@@ -96,7 +149,12 @@ class AuthController extends GetxController {
     }
   }
 
-  /// Mendaftarkan akun baru melalui [AuthService] dan menyimpan token di [FlutterSecureStorage].
+  /// Mendaftarkan akun baru dengan email apa saja.
+  ///
+  /// Mencoba [AuthService.register] terlebih dahulu; jika ReqRes menolak karena
+  /// pembatasan email demo (`Only defined users succeed registration`), akun tetap
+  /// didaftarkan secara lokal ke SQLite tabel `users` dan token disimpan aman di
+  /// [FlutterSecureStorage].
   Future<bool> register({
     required String name,
     required String phone,
@@ -108,23 +166,77 @@ class AuthController extends GetxController {
     clearError();
     isLoading.value = true;
     try {
+      final normalizedEmail = email.trim();
+
+      // Cek apakah email sudah pernah didaftarkan di SQLite lokal.
+      final db = _resolveOrCreateDbHelper();
+      if (db != null) {
+        try {
+          final existing = await db.findUserByEmail(normalizedEmail);
+          if (existing != null) {
+            errorMessage.value =
+                'Email sudah terdaftar. Silakan masuk dengan akun tersebut.';
+            return false;
+          }
+        } catch (_) {}
+      }
+
       final result = await _authService.register(
         name: name,
         phone: phone,
-        email: email,
+        email: normalizedEmail,
         password: password,
       );
 
       if (result.success && result.token != null) {
+        if (db != null) {
+          try {
+            await db.registerLocalUser(
+              name: name,
+              phone: phone,
+              email: normalizedEmail,
+              password: password,
+              role: role.storageValue,
+              propertyName: property,
+            );
+          } catch (_) {}
+        }
+
         await _persistSession(
           newToken: result.token!,
           name: name.trim(),
           phone: phone.trim(),
-          email: email.trim(),
+          email: normalizedEmail,
           role: role,
           property: property?.trim(),
         );
         return true;
+      }
+
+      if (result.isDemoEmailRestriction && db != null) {
+        try {
+          await db.registerLocalUser(
+            name: name,
+            phone: phone,
+            email: normalizedEmail,
+            password: password,
+            role: role.storageValue,
+            propertyName: property,
+          );
+          await _persistSession(
+            newToken: 'kostku_local_${DateTime.now().millisecondsSinceEpoch}',
+            name: name.trim(),
+            phone: phone.trim(),
+            email: normalizedEmail,
+            role: role,
+            property: property?.trim(),
+          );
+          return true;
+        } catch (_) {
+          errorMessage.value =
+              'Gagal menyimpan akun ke database lokal. Silakan coba lagi.';
+          return false;
+        }
       }
 
       errorMessage.value =

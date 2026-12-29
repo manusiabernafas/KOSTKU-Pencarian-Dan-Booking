@@ -33,6 +33,7 @@ class _DatabaseInspectorViewState extends State<DatabaseInspectorView> {
       setState(() {
         _tables = {
           KostDatabaseHelper.tableKost: const [],
+          KostDatabaseHelper.tableUsers: const [],
           KostDatabaseHelper.tableFavorites: const [],
           KostDatabaseHelper.tableBookings: const [],
         };
@@ -96,6 +97,7 @@ class _DatabaseInspectorViewState extends State<DatabaseInspectorView> {
                         const SizedBox(height: 4),
                         Text(
                           'Tabel: kost (${_tables[KostDatabaseHelper.tableKost]?.length ?? 0}) • '
+                          'users (${_tables[KostDatabaseHelper.tableUsers]?.length ?? 0}) • '
                           'favorites (${_tables[KostDatabaseHelper.tableFavorites]?.length ?? 0}) • '
                           'bookings (${_tables[KostDatabaseHelper.tableBookings]?.length ?? 0})',
                           style: TextStyle(
@@ -119,7 +121,18 @@ class _DatabaseInspectorViewState extends State<DatabaseInspectorView> {
                           () => _selectedTable = KostDatabaseHelper.tableKost,
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 6),
+                      _TableTabChip(
+                        label: 'users',
+                        count:
+                            _tables[KostDatabaseHelper.tableUsers]?.length ?? 0,
+                        selected:
+                            _selectedTable == KostDatabaseHelper.tableUsers,
+                        onTap: () => setState(
+                          () => _selectedTable = KostDatabaseHelper.tableUsers,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
                       _TableTabChip(
                         label: 'favorites',
                         count:
@@ -132,7 +145,7 @@ class _DatabaseInspectorViewState extends State<DatabaseInspectorView> {
                               _selectedTable = KostDatabaseHelper.tableFavorites,
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 6),
                       _TableTabChip(
                         label: 'bookings',
                         count:

@@ -7,11 +7,13 @@ class AuthResponse {
   final bool success;
   final String? token;
   final String? message;
+  final bool isDemoEmailRestriction;
 
   const AuthResponse({
     required this.success,
     this.token,
     this.message,
+    this.isDemoEmailRestriction = false,
   });
 }
 
@@ -97,9 +99,13 @@ class AuthService {
       }
 
       final rawError = data['error']?.toString() ?? data['message']?.toString();
+      final isDemoRestriction = (rawError ?? '')
+          .toLowerCase()
+          .contains('only defined users succeed registration');
       return AuthResponse(
         success: false,
         message: _mapServerError(rawError, response.statusCode, defaultErrorMessage),
+        isDemoEmailRestriction: isDemoRestriction,
       );
     } on TimeoutException {
       return const AuthResponse(

@@ -1097,7 +1097,7 @@ class _ProfileTab extends StatelessWidget {
                   style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
                 ),
                 subtitle: const Text(
-                  'kostku_local.db • tabel kost, favorites, bookings',
+                  'kostku_local.db • tabel kost, users, favorites, bookings',
                   style: TextStyle(fontSize: 12),
                 ),
                 trailing: const Icon(Icons.chevron_right_rounded),

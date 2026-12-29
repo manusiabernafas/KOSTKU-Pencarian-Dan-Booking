@@ -1,14 +1,19 @@
+import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:get_nav_app/app/controllers/auth_controller.dart';
 import 'package:get_nav_app/app/controllers/kost_controller.dart';
 import 'package:get_nav_app/app/models/kost_model.dart';
+import 'package:get_nav_app/app/services/auth_service.dart';
 import 'package:get_nav_app/app/services/location_service.dart';
 import 'package:get_nav_app/app/theme/kostku_theme.dart';
 import 'package:get_nav_app/app/views/database_inspector_view.dart';
 import 'package:get_nav_app/app/views/home_view.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -387,10 +392,62 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('kostku_local.db (v2)'), findsOneWidget);
+      expect(find.text('kostku_local.db (v3)'), findsOneWidget);
       expect(find.text('Kost Gubeng Asri'), findsOneWidget);
 
       await tester.runAsync(() => dbHelper.close());
+    });
+
+    test('Register dan login dengan email Gmail tersimpan di SQLite users',
+        () async {
+      FlutterSecureStorage.setMockInitialValues({});
+      final dbPath = p.join(tempDir.path, 'kostku_custom_email.db');
+      final dbHelper = KostDatabaseHelper(
+        customPath: dbPath,
+        customFactory: databaseFactoryFfiNoIsolate,
+      );
+
+      final client = MockClient((_) async {
+        return http.Response(
+          jsonEncode({'error': 'Note: Only defined users succeed registration'}),
+          400,
+        );
+      });
+
+      final auth = AuthController(
+        authService: AuthService(client: client),
+        databaseHelper: dbHelper,
+      );
+
+      final regOk = await auth.register(
+        name: 'Elsa',
+        phone: '0812345678',
+        email: 'elsa.punya@gmail.com',
+        password: 'password123',
+      );
+      expect(regOk, isTrue);
+      expect(auth.isAuthenticated, isTrue);
+      expect(auth.userEmail.value, 'elsa.punya@gmail.com');
+
+      await auth.logout();
+      expect(auth.isAuthenticated, isFalse);
+
+      // Login dengan kata sandi salah harus ditolak
+      final badLogin = await auth.login(
+        email: 'elsa.punya@gmail.com',
+        password: 'salah',
+      );
+      expect(badLogin, isFalse);
+
+      // Login dengan kata sandi benar berhasil dari SQLite lokal
+      final okLogin = await auth.login(
+        email: 'elsa.punya@gmail.com',
+        password: 'password123',
+      );
+      expect(okLogin, isTrue);
+      expect(auth.userName.value, 'Elsa');
+
+      await dbHelper.close();
     });
   });
 }

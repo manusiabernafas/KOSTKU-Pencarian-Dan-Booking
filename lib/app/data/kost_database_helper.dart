@@ -95,15 +95,16 @@ class KostBookingRecord {
   }
 }
 
-/// Helper SQLite lokal KostKu dengan tabel `kost`, `favorites`, dan `bookings`,
-/// serta migrasi skema `onUpgrade` dari v1 ke v2.
+/// Helper SQLite lokal KostKu dengan tabel `kost`, `favorites`, `bookings`,
+/// dan `users`, serta migrasi skema `onUpgrade` hingga versi 3.
 class KostDatabaseHelper {
   static const String databaseName = 'kostku_local.db';
-  static const int databaseVersion = 2;
+  static const int databaseVersion = 3;
 
   static const String tableKost = 'kost';
   static const String tableFavorites = 'favorites';
   static const String tableBookings = 'bookings';
+  static const String tableUsers = 'users';
 
   static bool _factoryInitialized = false;
 
@@ -213,6 +214,23 @@ class KostDatabaseHelper {
     await db.execute(
       'CREATE INDEX IF NOT EXISTS idx_bookings_kost_id ON $tableBookings(kost_id)',
     );
+
+    await _createUsersTable(db);
+  }
+
+  static Future<void> _createUsersTable(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS $tableUsers (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        phone TEXT NOT NULL,
+        email TEXT NOT NULL UNIQUE,
+        password_hash TEXT NOT NULL,
+        role TEXT NOT NULL DEFAULT 'user',
+        property_name TEXT,
+        created_at TEXT NOT NULL
+      )
+    ''');
   }
 
   /// Migrasi struktur tabel ketika aplikasi naik dari versi database lama.
@@ -245,6 +263,9 @@ class KostDatabaseHelper {
       await db.execute(
         'CREATE INDEX IF NOT EXISTS idx_bookings_kost_id ON $tableBookings(kost_id)',
       );
+    }
+    if (oldVersion < 3) {
+      await _createUsersTable(db);
     }
   }
 
@@ -376,14 +397,81 @@ class KostDatabaseHelper {
     return db.delete(tableBookings, where: 'id = ?', whereArgs: [id]);
   }
 
+  // ---------------------------------------------------------------------------
+  // CRUD Tabel `users` (Akun Lokal untuk Semua Email)
+  // ---------------------------------------------------------------------------
+
+  static String hashPassword(String password) {
+    // FNV-1a 64-bit berlapis sederhana agar password tidak tersimpan plaintext.
+    var hash = 0xcbf29ce484222325;
+    final bytes = utf8.encode('kostku_salt_2026:$password');
+    for (final b in bytes) {
+      hash ^= b;
+      hash = (hash * 0x100000001b3) & 0x7fffffffffffffff;
+    }
+    return hash.toRadixString(16).padLeft(16, '0');
+  }
+
+  Future<Map<String, Object?>?> findUserByEmail(String email) async {
+    final db = await database;
+    final rows = await db.query(
+      tableUsers,
+      where: 'LOWER(email) = ?',
+      whereArgs: [email.trim().toLowerCase()],
+      limit: 1,
+    );
+    return rows.isEmpty ? null : rows.first;
+  }
+
+  Future<int> registerLocalUser({
+    required String name,
+    required String phone,
+    required String email,
+    required String password,
+    required String role,
+    String? propertyName,
+  }) async {
+    final db = await database;
+    return db.insert(
+      tableUsers,
+      {
+        'name': name.trim(),
+        'phone': phone.trim(),
+        'email': email.trim().toLowerCase(),
+        'password_hash': hashPassword(password),
+        'role': role,
+        'property_name': propertyName?.trim(),
+        'created_at': DateTime.now().toIso8601String(),
+      },
+      conflictAlgorithm: ConflictAlgorithm.abort,
+    );
+  }
+
+  Future<Map<String, Object?>?> authenticateLocalUser({
+    required String email,
+    required String password,
+  }) async {
+    final user = await findUserByEmail(email);
+    if (user == null) return null;
+    final storedHash = (user['password_hash'] ?? '').toString();
+    if (storedHash != hashPassword(password)) return null;
+    return user;
+  }
+
   /// Mengambil ringkasan metadata & isi mentah tiap tabel SQLite untuk inspeksi.
   Future<Map<String, List<Map<String, Object?>>>> inspectAllTables() async {
     final db = await database;
     final kostRows = await db.query(tableKost);
     final favRows = await db.query(tableFavorites);
     final bookingRows = await db.query(tableBookings, orderBy: 'id DESC');
+    final userRows = await db.query(
+      tableUsers,
+      columns: ['id', 'name', 'phone', 'email', 'role', 'property_name', 'created_at'],
+      orderBy: 'id DESC',
+    );
     return {
       tableKost: kostRows,
+      tableUsers: userRows,
       tableFavorites: favRows,
       tableBookings: bookingRows,
     };
