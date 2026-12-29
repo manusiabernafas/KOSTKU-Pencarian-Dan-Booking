@@ -11,4 +11,5 @@ abstract class AppRoutes {
   static const detail = '/detail';
   static const settings = '/settings';
   static const notifications = '/notifications';
+  static const databaseInspector = '/database-inspector';
 }

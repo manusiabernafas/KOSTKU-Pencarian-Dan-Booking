@@ -7,6 +7,7 @@ import 'package:get_nav_app/app/controllers/kost_controller.dart';
 import 'package:get_nav_app/app/models/kost_model.dart';
 import 'package:get_nav_app/app/services/location_service.dart';
 import 'package:get_nav_app/app/theme/kostku_theme.dart';
+import 'package:get_nav_app/app/views/database_inspector_view.dart';
 import 'package:get_nav_app/app/views/home_view.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -353,6 +354,43 @@ void main() {
 
       controller2.onClose();
       await tester.runAsync(() => dbHelperReopened.close());
+    });
+
+    testWidgets('DatabaseInspectorView menampilkan tabel SQLite kostku_local.db',
+        (tester) async {
+      final dbPath = p.join(tempDir.path, 'kostku_inspector.db');
+      final dbHelper = KostDatabaseHelper(
+        customPath: dbPath,
+        customFactory: databaseFactoryFfiNoIsolate,
+      );
+
+      final auth = AuthController();
+      auth.token.value = 'test-token';
+      Get.put<AuthController>(auth, permanent: true);
+
+      final controller = KostController(
+        locationService: _StubLocationService(),
+        databaseHelper: dbHelper,
+        autoFetchLocation: false,
+      );
+      await tester.runAsync(() => controller.loadAllFromDatabase());
+      Get.put<KostController>(controller, permanent: true);
+
+      await tester.pumpWidget(
+        GetMaterialApp(
+          theme: KostkuTheme.lightTheme,
+          home: const DatabaseInspectorView(),
+        ),
+      );
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('kostku_local.db (v2)'), findsOneWidget);
+      expect(find.text('Kost Gubeng Asri'), findsOneWidget);
+
+      await tester.runAsync(() => dbHelper.close());
     });
   });
 }

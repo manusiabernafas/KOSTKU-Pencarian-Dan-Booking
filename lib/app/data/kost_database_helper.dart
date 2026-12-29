@@ -376,6 +376,19 @@ class KostDatabaseHelper {
     return db.delete(tableBookings, where: 'id = ?', whereArgs: [id]);
   }
 
+  /// Mengambil ringkasan metadata & isi mentah tiap tabel SQLite untuk inspeksi.
+  Future<Map<String, List<Map<String, Object?>>>> inspectAllTables() async {
+    final db = await database;
+    final kostRows = await db.query(tableKost);
+    final favRows = await db.query(tableFavorites);
+    final bookingRows = await db.query(tableBookings, orderBy: 'id DESC');
+    return {
+      tableKost: kostRows,
+      tableFavorites: favRows,
+      tableBookings: bookingRows,
+    };
+  }
+
   Future<void> close() async {
     final db = _database;
     if (db != null && db.isOpen) {

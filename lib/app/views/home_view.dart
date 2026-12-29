@@ -1086,6 +1086,23 @@ class _ProfileTab extends StatelessWidget {
                 trailing: const Icon(Icons.chevron_right_rounded),
                 onTap: () => Get.toNamed(AppRoutes.map),
               ),
+              const Divider(height: 1, color: KostkuColors.cardBorder),
+              ListTile(
+                leading: const Icon(
+                  Icons.storage_rounded,
+                  color: KostkuColors.caramelAccent,
+                ),
+                title: const Text(
+                  'Lihat Database SQLite',
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                ),
+                subtitle: const Text(
+                  'kostku_local.db • tabel kost, favorites, bookings',
+                  style: TextStyle(fontSize: 12),
+                ),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => Get.toNamed(AppRoutes.databaseInspector),
+              ),
               if (settingsController != null) ...[
                 const Divider(height: 1, color: KostkuColors.cardBorder),
                 Obx(

@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 import '../bindings/auth_binding.dart';
 import '../bindings/list_binding.dart';
 import '../middlewares/auth_middleware.dart';
+import '../views/database_inspector_view.dart';
 import '../views/detail_view.dart';
 import '../views/forgot_password_view.dart';
 import '../views/home_view.dart';
@@ -86,6 +87,12 @@ class AppPages {
     GetPage(
       name: AppRoutes.notifications,
       page: () => const NotificationStatesView(),
+      middlewares: [AuthMiddleware()],
+      transition: Transition.rightToLeft,
+    ),
+    GetPage(
+      name: AppRoutes.databaseInspector,
+      page: () => const DatabaseInspectorView(),
       middlewares: [AuthMiddleware()],
       transition: Transition.rightToLeft,
     ),
