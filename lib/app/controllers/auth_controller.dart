@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import '../models/kostku_role.dart';
 import '../routes/app_routes.dart';
 import '../services/auth_service.dart';
+import '../services/firestore_service.dart';
 import 'kost_controller.dart';
 
 /// Controller autentikasi global Kostku dengan penyimpanan token aman
@@ -19,14 +20,23 @@ class AuthController extends GetxController {
   final FlutterSecureStorage _storage;
   final AuthService _authService;
   final KostDatabaseHelper? _customDbHelper;
+  final FirestoreService? _customFirestore;
 
   AuthController({
     FlutterSecureStorage? storage,
     AuthService? authService,
     KostDatabaseHelper? databaseHelper,
+    FirestoreService? firestoreService,
   })  : _storage = storage ?? const FlutterSecureStorage(),
         _authService = authService ?? AuthService(),
-        _customDbHelper = databaseHelper;
+        _customDbHelper = databaseHelper,
+        _customFirestore = firestoreService;
+
+  FirestoreService? _resolveFirestore() {
+    if (_customFirestore != null) return _customFirestore;
+    if (Get.testMode) return null;
+    return FirestoreService.shared;
+  }
 
   KostDatabaseHelper? _resolveOrCreateDbHelper() {
     if (_customDbHelper != null) return _customDbHelper;
@@ -126,7 +136,34 @@ class AuthController extends GetxController {
         }
       }
 
-      // 2. Fallback ke AuthService (ReqRes API).
+      // 2. Cek akun yang tersimpan di Cloud Firestore (lintas perangkat/browser).
+      final fs = _resolveFirestore();
+      if (fs != null && fs.isAvailable) {
+        final cloudUser = await fs.findUserByEmail(normalizedEmail);
+        if (cloudUser != null) {
+          final storedHash = (cloudUser['password_hash'] ?? '').toString();
+          if (storedHash != KostDatabaseHelper.hashPassword(password)) {
+            errorMessage.value =
+                'Email atau kata sandi tidak sesuai. Silakan periksa kembali data masukmu.';
+            return false;
+          }
+
+          final storedRole = KostkuRole.fromStorage(
+            cloudUser['role']?.toString(),
+          );
+          await _persistSession(
+            newToken: 'kostku_cloud_${DateTime.now().millisecondsSinceEpoch}',
+            name: cloudUser['name']?.toString(),
+            phone: cloudUser['phone']?.toString(),
+            email: normalizedEmail,
+            role: storedRole,
+            property: cloudUser['property_name']?.toString(),
+          );
+          return true;
+        }
+      }
+
+      // 3. Fallback ke AuthService (ReqRes API).
       final result = await _authService.login(
         email: normalizedEmail,
         password: password,
@@ -202,6 +239,15 @@ class AuthController extends GetxController {
           } catch (_) {}
         }
 
+        await _resolveFirestore()?.upsertUser(
+          name: name,
+          phone: phone,
+          email: normalizedEmail,
+          passwordHash: KostDatabaseHelper.hashPassword(password),
+          role: role.storageValue,
+          propertyName: property,
+        );
+
         await _persistSession(
           newToken: result.token!,
           name: name.trim(),
@@ -220,6 +266,14 @@ class AuthController extends GetxController {
             phone: phone,
             email: normalizedEmail,
             password: password,
+            role: role.storageValue,
+            propertyName: property,
+          );
+          await _resolveFirestore()?.upsertUser(
+            name: name,
+            phone: phone,
+            email: normalizedEmail,
+            passwordHash: KostDatabaseHelper.hashPassword(password),
             role: role.storageValue,
             propertyName: property,
           );

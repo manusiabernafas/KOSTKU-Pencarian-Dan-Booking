@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../data/kost_database_helper.dart';
 import '../models/kost_model.dart';
+import '../services/firestore_service.dart';
 import '../services/location_service.dart';
 import '../theme/kostku_theme.dart';
 import '../widgets/kostku_auth_widgets.dart';
@@ -15,17 +16,21 @@ class KostController extends GetxController {
 
   final LocationService locationService;
   final KostDatabaseHelper? databaseHelper;
+  final FirestoreService? firestoreService;
   final bool autoFetchLocation;
   final bool enableLocalStorage;
 
   KostController({
     LocationService? locationService,
     KostDatabaseHelper? databaseHelper,
+    FirestoreService? firestoreService,
     this.autoFetchLocation = true,
     this.enableLocalStorage = true,
   })  : locationService = locationService ?? LocationService(),
         databaseHelper = databaseHelper ??
-            (enableLocalStorage ? KostDatabaseHelper.shared : null);
+            (enableLocalStorage ? KostDatabaseHelper.shared : null),
+        firestoreService = firestoreService ??
+            (enableLocalStorage ? FirestoreService.shared : null);
 
   final searchController = TextEditingController();
   final searchQuery = ''.obs;
@@ -85,6 +90,42 @@ class KostController extends GetxController {
     } catch (_) {
       // Tetap gunakan daftar in-memory bila SQLite gagal dibuka.
       isDbReady.value = true;
+    }
+
+    // Sinkronisasi latar belakang dengan Cloud Firestore (non-blocking).
+    _syncFromFirestore();
+  }
+
+  Future<void> _syncFromFirestore() async {
+    final fs = firestoreService;
+    if (fs == null || !fs.isAvailable) return;
+    try {
+      await fs.seedDefaultKostsIfEmpty(allKosts.toList());
+      final cloudKosts = await fs.fetchKosts();
+      if (cloudKosts != null && cloudKosts.isNotEmpty) {
+        allKosts.assignAll(cloudKosts);
+        if (!cloudKosts.any((k) => k.id == selectedMapKostId.value)) {
+          selectedMapKostId.value = cloudKosts.first.id;
+        }
+        final db = databaseHelper;
+        if (db != null) {
+          for (final kost in cloudKosts) {
+            await db.insertKost(kost);
+          }
+        }
+      }
+
+      final cloudFavs = await fs.fetchFavoriteIds();
+      if (cloudFavs != null && cloudFavs.isNotEmpty) {
+        favoriteIds.assignAll(cloudFavs);
+      }
+
+      final cloudBookings = await fs.fetchBookings();
+      if (cloudBookings != null && cloudBookings.isNotEmpty) {
+        bookings.assignAll(cloudBookings);
+      }
+    } catch (_) {
+      // Aman diabaikan jika offline atau Firestore API belum diaktifkan.
     }
   }
 
@@ -373,9 +414,12 @@ class KostController extends GetxController {
   Future<void> createKost(KostModel kost) async {
     allKosts.insert(0, kost);
     await databaseHelper?.insertKost(kost);
+    final synced = await firestoreService?.upsertKost(kost) ?? false;
     showKostkuSuccessSnackbar(
       title: 'Kost Disimpan',
-      message: '${kost.name} berhasil ditambahkan ke database SQLite.',
+      message: synced
+          ? '${kost.name} tersimpan di SQLite & Firebase.'
+          : '${kost.name} berhasil ditambahkan ke database lokal.',
     );
   }
 
@@ -386,9 +430,12 @@ class KostController extends GetxController {
       allKosts.refresh();
     }
     await databaseHelper?.updateKost(kost);
+    final synced = await firestoreService?.upsertKost(kost) ?? false;
     showKostkuSuccessSnackbar(
       title: 'Kost Diperbarui',
-      message: 'Perubahan ${kost.name} tersimpan di database SQLite.',
+      message: synced
+          ? 'Perubahan ${kost.name} tersimpan di SQLite & Firebase.'
+          : 'Perubahan ${kost.name} tersimpan di database lokal.',
     );
   }
 
@@ -400,25 +447,30 @@ class KostController extends GetxController {
       selectedMapKostId.value = allKosts.first.id;
     }
     await databaseHelper?.deleteKost(kostId);
+    final synced = await firestoreService?.deleteKost(kostId) ?? false;
     showKostkuSuccessSnackbar(
       title: 'Kost Dihapus',
       message: target != null
-          ? '${target.name} telah dihapus dari database SQLite.'
+          ? synced
+              ? '${target.name} dihapus dari SQLite & Firebase.'
+              : '${target.name} telah dihapus dari database lokal.'
           : 'Data kost telah dihapus.',
     );
   }
 
   // ---------------------------------------------------------------------------
-  // CRUD Favorit (SQLite `favorites`)
+  // CRUD Favorit (SQLite `favorites` + Firebase)
   // ---------------------------------------------------------------------------
 
   Future<void> toggleFavorite(String kostId) async {
     if (favoriteIds.contains(kostId)) {
       favoriteIds.remove(kostId);
       await databaseHelper?.removeFavorite(kostId);
+      await firestoreService?.removeFavorite(kostId);
     } else {
       favoriteIds.add(kostId);
       await databaseHelper?.addFavorite(kostId);
+      await firestoreService?.addFavorite(kostId);
     }
   }
 
@@ -455,9 +507,11 @@ class KostController extends GetxController {
     );
 
     final insertedId = await databaseHelper?.insertBooking(draft);
-    bookings.insert(0, draft.copyWith(id: insertedId));
+    final saved = draft.copyWith(id: insertedId);
+    bookings.insert(0, saved);
+    final synced = await firestoreService?.upsertBooking(saved) ?? false;
     showKostkuSuccessSnackbar(
-      title: 'Booking Disimpan ke SQLite',
+      title: synced ? 'Booking Disimpan ke Firebase' : 'Booking Disimpan ke SQLite',
       message:
           '${kost.name} ($durationMonths bulan) menunggu konfirmasi pemilik kost.',
     );
@@ -481,6 +535,7 @@ class KostController extends GetxController {
       }
     }
     await databaseHelper?.updateBooking(updated);
+    await firestoreService?.upsertBooking(updated);
     showKostkuSuccessSnackbar(
       title: 'Pesanan Diperbarui',
       message: 'Status pesanan ${updated.kostName}: ${updated.status}.',
@@ -494,6 +549,7 @@ class KostController extends GetxController {
     if (record.id != null) {
       await databaseHelper?.deleteBooking(record.id!);
     }
+    await firestoreService?.deleteBooking(record);
     showKostkuSuccessSnackbar(
       title: 'Pesanan Dihapus',
       message: 'Riwayat booking ${record.kostName} telah dihapus.',

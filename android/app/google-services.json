@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1013330518733",
+    "project_id": "kostku-4b330",
+    "storage_bucket": "kostku-4b330.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1013330518733:android:7f592e81057bd880103f84",
+        "android_client_info": {
+          "package_name": "com.example.get_nav_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCm0OI1XYhBL0HtgpAAhIJIEF6BhT8_eQY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
