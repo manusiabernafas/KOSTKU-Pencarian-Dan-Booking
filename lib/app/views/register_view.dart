@@ -14,7 +14,7 @@ class RegisterView extends GetView<RegisterController> {
     if (Get.previousRoute.isNotEmpty) {
       Get.back<void>();
     } else {
-      Get.offNamed(AppRoutes.roleSelection);
+      Get.offNamed(AppRoutes.login);
     }
   }
 

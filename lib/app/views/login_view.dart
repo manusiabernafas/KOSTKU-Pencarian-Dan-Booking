@@ -161,7 +161,7 @@ class LoginView extends GetView<LoginController> {
                               runSpacing: 8,
                               children: [
                                 const Text(
-                                  'Masuk sebagai:',
+                                  'Peran akun:',
                                   style: TextStyle(
                                     color: KostkuColors.secondaryText,
                                     fontSize: 12.5,
@@ -213,7 +213,10 @@ class LoginView extends GetView<LoginController> {
                       GestureDetector(
                         onTap: () {
                           controller.authController.clearError();
-                          Get.toNamed(AppRoutes.roleSelection);
+                          Get.toNamed(
+                            AppRoutes.register,
+                            arguments: {'role': controller.selectedRole.value},
+                          );
                         },
                         child: const Text(
                           'Daftar Sekarang',

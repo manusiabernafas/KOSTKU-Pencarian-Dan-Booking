@@ -299,7 +299,7 @@ void main() {
     });
 
     testWidgets(
-        'Login gagal menampilkan popup Login Gagal dan Daftar Sekarang ke Pilih Peran',
+        'Login gagal menampilkan popup Login Gagal dan Daftar Sekarang langsung ke form sesuai peran',
         (tester) async {
       final client = MockClient((_) async {
         return http.Response(jsonEncode({'error': 'user not found'}), 400);
@@ -337,21 +337,27 @@ void main() {
 
       expect(find.textContaining('Akun tidak ditemukan'), findsOneWidget);
 
+      // Default peran di Login adalah Pencari Kost -> langsung ke form Pencari Kost
       await tester.ensureVisible(find.text('Daftar Sekarang'));
       await tester.tap(find.text('Daftar Sekarang'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Pilih Peran Anda'), findsOneWidget);
-      expect(find.text('Langkah 1 dari 2'), findsOneWidget);
+      expect(find.text('Pilih Peran Anda'), findsNothing);
+      expect(find.text('Buat Akun Pencari Kost'), findsOneWidget);
 
-      await tester.ensureVisible(find.text('Pemilik Kost (Admin)'));
-      await tester.tap(find.text('Pemilik Kost (Admin)'));
+      // Kembali ke Login, pilih Pemilik -> langsung ke form Pemilik Kost
+      await tester.tap(find.byIcon(Icons.arrow_back_rounded));
       await tester.pumpAndSettle();
 
-      await tester.ensureVisible(find.text('Lanjut Daftar Pemilik Kost →'));
-      await tester.tap(find.text('Lanjut Daftar Pemilik Kost →'));
+      await tester.ensureVisible(find.text('Pemilik'));
+      await tester.tap(find.text('Pemilik'));
       await tester.pumpAndSettle();
 
+      await tester.ensureVisible(find.text('Daftar Sekarang'));
+      await tester.tap(find.text('Daftar Sekarang'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Pilih Peran Anda'), findsNothing);
       expect(find.text('Daftar Pemilik Kost'), findsOneWidget);
       expect(find.text('Nama Properti Kost'), findsOneWidget);
     });
